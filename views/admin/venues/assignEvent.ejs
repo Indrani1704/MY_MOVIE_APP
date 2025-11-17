@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Assign Event | Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #0d0d0d; color: #fff; font-family: 'Poppins', sans-serif; display: flex; margin: 0; }
+    .main-content { margin-left: 230px; padding: 3rem; width: 100%; min-height: 100vh; background: #0d0d0d; }
+    .card-form {
+      background: linear-gradient(145deg, #1a1a1a, #111);
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem;
+      max-width: 550px;
+      box-shadow: 0 0 25px rgba(229,9,20,0.15);
+      margin: auto;
+    }
+    .btn-danger { 
+      background: linear-gradient(90deg,#e50914,#ff1a1a); 
+      border:none; 
+      border-radius:8px; 
+      font-weight:600; 
+      padding:10px 0; 
+      transition: all 0.3s ease;
+    }
+    .btn-danger:hover { 
+      transform:scale(1.03); 
+      box-shadow:0 0 20px rgba(229,9,20,0.4); 
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <%- include('../../partials/sidebar', { page: 'eventplaces' }) %>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <div class="card-form">
+      <h3 class="text-danger mb-4 text-center fw-bold">🎤 Assign Event to Event Place</h3>
+
+      <form action="/admin/venues/assign/event" method="POST">
+        
+        <!-- Event Place (typed input like play assign) -->
+        <div class="mb-3">
+          <label>🏟️ Event Place Name</label>
+          <input name="placeName" class="form-control bg-dark text-light border-0" 
+                 placeholder="Enter event place name (existing or new)" required>
+        </div>
+
+        <!-- Event Dropdown -->
+        <div class="mb-3">
+          <label>🎫 Select Event</label>
+          <select name="eventId" class="form-control bg-dark text-light border-0" required>
+            <option value="">-- Choose Event --</option>
+            <% events.forEach(e => { %>
+              <option value="<%= e._id %>"><%= e.title %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- Event Timings -->
+        <div class="mb-3">
+          <label>🕓 Show Timings (comma separated)</label>
+          <input name="showTimings" class="form-control bg-dark text-light border-0" 
+                 placeholder="e.g. 6PM, 9PM" required>
+        </div>
+
+        <!-- Seats -->
+        <div class="mb-3">
+          <label>🎟️ Available Seats</label>
+          <input name="availableSeats" type="number" 
+                 class="form-control bg-dark text-light border-0" placeholder="Enter total seats" required>
+        </div>
+
+        <button type="submit" class="btn btn-danger w-100">Assign Event 🎤</button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

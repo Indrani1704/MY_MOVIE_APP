@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Event | Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background-color: #0d0d0d; color: #fff; font-family: 'Poppins', sans-serif; }
+    .edit-card {
+      background: linear-gradient(145deg, #1a1a1a, #121212);
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 600px;
+      margin: 4rem auto;
+      box-shadow: 0 0 25px rgba(229,9,20,0.15);
+    }
+    .edit-card h2 { color: #e50914; text-align: center; font-weight: 700; margin-bottom: 1.8rem; }
+    .form-control { background: #1f1f1f; border: 1px solid #2a2a2a; color: #fff; }
+    .form-control:focus { border-color: #e50914; box-shadow: 0 0 10px rgba(229,9,20,0.4); }
+    .poster-preview { width: 100%; border-radius: 10px; margin-bottom: 15px; max-height: 230px; object-fit: cover; }
+    .btn-primary { background: linear-gradient(90deg,#e50914,#ff1a1a); border: none; border-radius: 10px; transition: .3s; }
+    .btn-primary:hover { transform: scale(1.03); box-shadow: 0 0 20px rgba(229,9,20,.4); }
+  </style>
+</head>
+<body>
+  <%- include('../partials/sidebar', { page: 'events' }) %>
+
+  <div class="edit-card">
+    <h2>✏️ Edit Event</h2>
+    <form action="/events/edit/<%= event._id %>" method="POST" enctype="multipart/form-data">
+      <% if (event.poster) { %>
+        <img src="<%= event.poster %>" alt="Poster" class="poster-preview">
+      <% } %>
+      <div class="mb-3"><label>🎤 Title</label><input name="title" value="<%= event.title %>" class="form-control"></div>
+      <div class="row">
+        <div class="col-md-6 mb-3"><label>📍 Location</label><input name="location" value="<%= event.location %>" class="form-control"></div>
+        <div class="col-md-6 mb-3"><label>🏟️ Venue</label><input name="venue" value="<%= event.venue %>" class="form-control"></div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3"><label>📅 Date</label><input type="date" name="date" class="form-control" value="<%= event.date.toISOString().substring(0,10) %>"></div>
+        <div class="col-md-6 mb-3"><label>⏰ Time</label><input name="time" value="<%= event.time %>" class="form-control"></div>
+      </div>
+      <div class="mb-3"><label>📝 Description</label><textarea name="description" class="form-control" rows="3"><%= event.description %></textarea></div>
+      <div class="mb-3"><label>📸 Change Poster</label><input type="file" name="poster" class="form-control" accept="image/*"></div>
+      <button class="btn btn-primary w-100">💾 Update Event</button>
+    </form>
+  </div>
+</body>
+</html>

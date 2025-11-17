@@ -1,0 +1,8 @@
+<%- include('../partials/header') %>
+<h3>My Profile</h3>
+<form action="/users/profile" method="POST">
+  <div class="mb-3"><label>Name</label><input name="name" value="<%= user.name %>" class="form-control"></div>
+  <div class="mb-3"><label>Profile Picture URL</label><input name="profilePic" value="<%= user.profilePic %>" class="form-control"></div>
+  <button class="btn btn-primary">Update Profile</button>
+</form>
+<%- include('../partials/footer') %>

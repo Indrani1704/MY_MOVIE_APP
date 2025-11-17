@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Movie | Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #0d0d0d;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin-left: 260px;
+    }
+
+    .edit-card {
+      background: linear-gradient(145deg, #1a1a1a, #121212);
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 600px;
+      box-shadow: 0 0 25px rgba(229, 9, 20, 0.15);
+      position: relative;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .edit-card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(229, 9, 20, 0.05), transparent 70%);
+      animation: rotateGlow 15s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes rotateGlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .edit-card::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #e50914, #ff1a1a);
+    }
+
+    .edit-card h2 {
+      position: relative;
+      z-index: 1;
+      color: #e50914;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .form-control {
+      background-color: #1f1f1f;
+      border: 1px solid #2a2a2a;
+      color: #fff;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .form-control:focus {
+      border-color: #e50914;
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.4);
+      background-color: #1f1f1f;
+    }
+
+    label {
+      color: #bbb;
+      font-weight: 500;
+      position: relative;
+      z-index: 2;
+    }
+
+    .poster-preview {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border: 2px solid #2a2a2a;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #e50914, #ff1a1a);
+      border: none;
+      border-radius: 10px;
+      transition: 0.3s;
+      font-weight: 600;
+      z-index: 2;
+      position: relative;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+    }
+
+    .sidebar, .sidebar-overlay {
+      z-index: 1 !important;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        margin-left: 0;
+        padding: 1rem;
+      }
+      .edit-card {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Correct Sidebar Include -->
+  <%- include('../partials/sidebar', { page: 'movies' }) %>
+
+  <div class="edit-card">
+    <h2>✏️ Edit Movie</h2>
+
+    <form action="/movies/edit/<%= movie._id %>" method="POST" enctype="multipart/form-data">
+
+      <!-- Existing Poster Preview -->
+      <% if (movie.poster) { %>
+        <img 
+          src="<%= movie.poster.startsWith('http') ? movie.poster : '/img/default-movie.jpg' %>" 
+          class="poster-preview"
+          alt="<%= movie.name %> Poster"
+          id="existingPoster"
+        >
+      <% } %>
+
+      <!-- New Poster Preview -->
+      <img id="newPosterPreview" class="poster-preview" style="display:none;">
+
+      <div class="mb-3">
+        <label>🎬 Movie Name</label>
+        <input type="text" name="name" class="form-control" value="<%= movie.name %>" required>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label>🎭 Genre</label>
+          <input type="text" name="genre" class="form-control" value="<%= movie.genre %>" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>🌐 Language</label>
+          <input type="text" name="language" class="form-control" value="<%= movie.language %>" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label>⏱ Duration</label>
+          <input type="text" name="duration" class="form-control" value="<%= movie.duration %>" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>🎬 Director</label>
+          <input type="text" name="director" class="form-control" value="<%= movie.director %>">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label>👥 Cast (comma separated)</label>
+        <input 
+          type="text"
+          name="cast"
+          class="form-control"
+          value="<%= Array.isArray(movie.cast) ? movie.cast.join(', ') : movie.cast %>"
+        >
+      </div>
+
+      <div class="mb-3">
+        <label>📅 Release Date</label>
+        <input 
+          type="date"
+          name="releaseDate"
+          class="form-control"
+          value="<%= movie.releaseDate ? movie.releaseDate.toISOString().substring(0,10) : '' %>"
+        >
+      </div>
+
+      <!-- Poster Input -->
+      <div class="mb-4">
+        <label>📸 Change Poster (optional)</label>
+        <input 
+          type="file"
+          name="poster"
+          id="posterInput"
+          class="form-control"
+          accept="image/*"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2">💾 Update Movie</button>
+
+    </form>
+  </div>
+
+  <!-- Live Preview Script -->
+  <script>
+    document.getElementById("posterInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+
+      if (file) {
+        const newPreview = document.getElementById("newPosterPreview");
+        const oldPreview = document.getElementById("existingPoster");
+
+        newPreview.src = URL.createObjectURL(file);
+        newPreview.style.display = "block";
+
+        if (oldPreview) {
+          oldPreview.style.display = "none";
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,293 @@
+<%- include('../partials/header') %>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+  body { background: #f9f9f9; font-family: 'Poppins', sans-serif; }
+  .movie-booking { max-width: 1100px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
+  .booking-header { display: flex; flex-wrap: wrap; border-bottom: 1px solid #eee; }
+  .poster img { width: 100%; height: 100%; object-fit: cover; max-height: 420px; border-radius: 12px 0 0 12px; }
+  .movie-info { flex: 1; padding: 2rem; }
+  .movie-info h2 { color: #e50914; font-weight: 700; }
+
+  .btn-danger { background: #c62828; border: none; width: 100%; font-weight: 600; padding: 12px; border-radius: 8px; }
+  .total-info { text-align: center; font-weight: 600; margin-top: 15px; color: #333; }
+
+  /* 🎭 AUDITORIUM OVAL BUTTONS */
+  .aud-container {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 10px 2px;
+  }
+  .aud-pill {
+    padding: 10px 20px;
+    border-radius: 35px;
+    border: 2px solid #bbb;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: .25s;
+  }
+  .aud-pill:hover { border-color: #e50914; transform: scale(1.05); }
+  .aud-pill.selected { background: #e50914; border-color: #e50914; color: #fff; transform: scale(1.09); }
+
+  /* DATE PILLS */
+  .date-container {
+    display: flex;
+    gap: 12px;
+    padding: 10px 2px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .date-pill {
+    min-width: 120px;
+    padding: 10px 16px;
+    border-radius: 30px;
+    border: 2px solid #ccc;
+    background: #fff;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .date-pill.selected { background: #e50914; color: #fff; border-color: #e50914; }
+
+  /* TIME BUTTONS */
+  .time-container { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+  .time-btn {
+    padding: 8px 18px;
+    border-radius: 25px;
+    border: 2px solid #c62828;
+    color: #c62828;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .time-btn.selected { background: #c62828; color: #fff; }
+
+  /* SEATS */
+  .seat { width: 26px; height: 26px; border-radius: 50%; margin: 4px; background: #d0d0d0; cursor: pointer; }
+  .seat.selected { background: #f28b82; border: 2px solid #f44336; }
+  .seat.booked { background: #bcbcbc; border: 2px solid red; cursor: not-allowed; }
+
+  .legend { display: flex; justify-content: center; gap: 15px; margin-top: 15px; font-size: 0.9rem; }
+  .legend div { display: flex; align-items: center; gap: 6px; }
+  .legend .box { width: 18px; height: 18px; border-radius: 4px; }
+  .available { background: #d0d0d0; }
+  .selected { background: #f28b82; border: 2px solid #f44336; }
+  .booked { background: #bcbcbc; border: 2px solid red; }
+</style>
+
+<div class="movie-booking">
+  <div class="booking-header">
+    <div class="poster col-md-5 p-0">
+      <img src="<%= play.poster || '/img/default-movie.jpg' %>" alt="<%= play.title %>">
+    </div>
+
+    <div class="movie-info col-md-7">
+      <h2><%= play.title %></h2>
+      <p>🎭 <%= play.category %> | 🌐 <%= play.language %></p>
+      <p>📍 <%= play.venue %></p>
+
+      <!-- ⭐ AUDITORIUM OVAL SELECTION -->
+      <label class="fw-semibold mt-2">🏟️ Select Auditorium</label>
+      <div id="audPills" class="aud-container">
+        <% auditoriums.forEach(a => { %>
+          <div class="aud-pill" data-id="<%= a._id %>"><%= a.name %> - <%= a.location %></div>
+        <% }) %>
+      </div>
+
+      <!-- ⭐ DATE PILLS -->
+      <label class="fw-semibold mt-3">📅 Select Date</label>
+      <div id="datePills" class="date-container"></div>
+
+      <!-- ⭐ TIME BUTTONS -->
+      <label class="fw-semibold mt-3">⏰ Select Timing</label>
+      <div id="timeButtons" class="time-container"></div>
+
+      <button class="btn btn-danger mt-4" id="selectSeats">Book Tickets 🎟️</button>
+    </div>
+  </div>
+
+  <div class="container py-4" id="seatSection" style="display:none;">
+    <h5 class="text-center text-danger fw-bold mb-3">Select Your Seats</h5>
+
+    <div id="dynamicSeatLayout" class="text-center"></div>
+
+    <div class="legend">
+      <div><div class="box available"></div> Available</div>
+      <div><div class="box selected"></div> Selected</div>
+      <div><div class="box booked"></div> Booked</div>
+    </div>
+
+    <div id="totalInfo" class="total-info">0 Seat(s) Selected</div>
+    <div class="text-center mt-3">
+      <button class="btn btn-danger" id="proceedBtn" disabled>Proceed to Payment 💳</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const auditoriums = <%- JSON.stringify(auditoriums) %>;
+let selectedAud = null;
+let selectedDate = null;
+let selectedTime = null;
+let selectedSeats = [];
+
+/* ⭐ AUDITORIUM OVAL PILL CLICK */
+document.querySelectorAll(".aud-pill").forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll(".aud-pill").forEach(p => p.classList.remove("selected"));
+    pill.classList.add("selected");
+
+    selectedAud = auditoriums.find(a => a._id === pill.dataset.id);
+
+    document.getElementById("datePills").innerHTML = "";
+    document.getElementById("timeButtons").innerHTML = "";
+    renderDates();
+  };
+});
+
+/* ⭐ RENDER DATE PILLS */
+function renderDates() {
+  const box = document.getElementById("datePills");
+  box.innerHTML = "";
+
+  if (!selectedAud) return;
+  const playEntry = selectedAud.plays.find(p => p.play._id === "<%= play._id %>");
+  if (!playEntry) return;
+
+  const dates = [...new Set(playEntry.shows.map(s => s.date))];
+  dates.forEach(date => {
+    const pill = document.createElement("div");
+    pill.className = "date-pill";
+    pill.innerText = date;
+
+    pill.onclick = () => {
+      document.querySelectorAll(".date-pill").forEach(p => p.classList.remove("selected"));
+      pill.classList.add("selected");
+      selectedDate = date;
+      renderTimes(playEntry, date);
+    };
+    box.appendChild(pill);
+  });
+}
+
+/* ⭐ RENDER TIME BUTTONS */
+function renderTimes(playEntry, date) {
+  const box = document.getElementById("timeButtons");
+  box.innerHTML = "";
+
+  const show = playEntry.shows.find(s => s.date === date);
+  if (!show) return;
+
+  show.timings.forEach(time => {
+    const btn = document.createElement("div");
+    btn.className = "time-btn";
+    btn.innerText = time;
+
+    btn.onclick = () => {
+      document.querySelectorAll(".time-btn").forEach(t => t.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedTime = time;
+    };
+
+    box.appendChild(btn);
+  });
+}
+
+/* ⭐ LOAD SEATS */
+document.getElementById("selectSeats").onclick = () => {
+  if (!selectedAud || !selectedDate || !selectedTime)
+    return Swal.fire("Missing Data", "Select auditorium, date & time.", "warning");
+
+  loadLayout(selectedAud._id, selectedDate, selectedTime);
+};
+
+async function loadLayout(audId, date, time) {
+  const res = await fetch(`/bookings/getPlayLayout/${audId}?play=<%= play._id %>&showDate=${date}&showTiming=${time}`);
+  const data = await res.json();
+
+  if (data.success) {
+    document.getElementById("dynamicSeatLayout").innerHTML = data.html;
+    seatSection.style.display = 'block';
+    selectedSeats = [];
+    bindSeatClicks();
+    updateSummary();
+  }
+}
+
+/* ⭐ SEAT SELECTION */
+function bindSeatClicks() {
+  document.querySelectorAll('.seat').forEach(seat => {
+    seat.onclick = () => {
+      if (seat.classList.contains('booked')) return;
+      if (!seat.classList.contains('selected') && selectedSeats.length >= 6)
+        return Swal.fire("Limit", "Max 6 seats allowed.", "warning");
+
+      seat.classList.toggle('selected');
+      const id = seat.dataset.id;
+      const price = parseInt(seat.dataset.price);
+
+      if (seat.classList.contains('selected')) selectedSeats.push({ id, price });
+      else selectedSeats = selectedSeats.filter(s => s.id !== id);
+
+      updateSummary();
+    };
+  });
+}
+
+/* ⭐ SUMMARY */
+function updateSummary() {
+  const count = selectedSeats.length;
+  const amount = selectedSeats.reduce((a,b)=>a+b.price,0);
+  document.getElementById('totalInfo').innerText = `${count} Seat(s) Selected - ₹${amount}`;
+  document.getElementById('proceedBtn').disabled = (count === 0);
+}
+
+/* ⭐ PAYMENT */
+document.getElementById("proceedBtn").onclick = async () => {
+  const seats = selectedSeats.map(s => s.id);
+  const totalAmount = selectedSeats.reduce((a,b)=>a+b.price,0);
+
+  const body = {
+    itemId: "<%= play._id %>",
+    theaterId: selectedAud._id,
+    showDate: selectedDate,
+    showTiming: selectedTime,
+    seats,
+    totalAmount,
+    type: 'play'
+  };
+
+  const res = await fetch('/bookings/create-order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  const data = await res.json();
+  if (!data.success) return Swal.fire("Error", data.message, "error");
+
+  new Razorpay({
+    key: data.key,
+    amount: data.amount * 100,
+    currency: "INR",
+    order_id: data.orderId,
+    handler: async resp => {
+      const verify = await fetch('/bookings/verify-payment', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ ...resp, ...body })
+      });
+
+      const v = await verify.json();
+      if (v.success) window.location.href = v.redirectUrl;
+      else Swal.fire("Failed",  "You're not logged in");
+    }
+  }).open();
+};
+</script>

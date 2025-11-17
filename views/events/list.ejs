@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin | Events</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background-color: #0d0d0d; color: #fff; font-family: 'Poppins', sans-serif; }
+    .main-content { margin-left: 250px; padding: 40px; }
+
+    /* Header */
+    .admin-header {
+      background: linear-gradient(90deg, #1a1a1a 0%, #0d0d0d 100%);
+      border-bottom: 1px solid #222;
+      padding: 18px 35px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(229, 9, 20, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .admin-header h3 {
+      color: #e50914;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .admin-header .btn-danger {
+      background: linear-gradient(90deg, #e50914, #ff1a1a);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: 0.3s ease;
+    }
+
+    .admin-header .btn-danger:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 12px rgba(229, 9, 20, 0.4);
+    }
+
+    /* Event Cards */
+    .card {
+      background: linear-gradient(145deg, #141414, #0e0e0e);
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(229, 9, 20, 0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 25px rgba(229, 9, 20, 0.35);
+      border-color: #e50914;
+    }
+
+    .card-img-top {
+      height: 230px;
+      object-fit: cover;
+      border-bottom: 2px solid #e50914;
+      transition: 0.4s ease;
+    }
+
+    .card:hover .card-img-top { transform: scale(1.05); opacity: 0.95; }
+    .card-body { padding: 1rem; }
+    .card h5 { color: #fff; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+    .event-details p {
+      margin: 0; font-size: 0.9rem; display: flex; align-items: center;
+    }
+
+    .event-location { color: #ff4d4d; font-weight: 500; }
+    .event-date { color: #ccc; font-weight: 400; }
+    .event-time { color: #999; font-style: italic; }
+
+    .btn-outline-light { color:#fff; border-color:#444; font-size:0.8rem; transition:0.3s; }
+    .btn-outline-light:hover { background-color:#e50914; border-color:#e50914; }
+    .btn-danger { background-color:#e50914; border:none; font-size:0.8rem; transition:0.3s; }
+    .btn-danger:hover { background-color:#ff1a1a; box-shadow:0 0 8px rgba(229,9,20,0.4); }
+    .section-title {
+      margin: 30px 0 20px; color: #e50914; font-weight: 700; font-size: 1.4rem;
+      text-transform: uppercase; border-left: 4px solid #e50914; padding-left: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <%- include('../partials/sidebar', { page: 'events' }) %>
+
+  <!-- Header -->
+  <div class="admin-header">
+    <h3></h3>
+    <a href="/events/add" class="btn btn-danger">➕ Add Event</a>
+  </div>
+
+  <!-- Content -->
+  <div class="main-content">
+    <form class="filter-form d-flex mb-4" method="GET" action="/events">
+      <input type="text" name="search" class="form-control me-2" placeholder="Search events..." value="<%= search || '' %>">
+      <input type="date" name="date" class="form-control me-2" value="<%= date || '' %>">
+      <button class="btn btn-outline-danger">Search</button>
+    </form>
+
+    <h4 class="section-title">Upcoming Events</h4>
+
+    <div class="row">
+      <% if (events.length === 0) { %>
+        <div class="text-center text-muted mt-5">
+          <h5>No events found. Click “Add Event” to create one.</h5>
+        </div>
+      <% } %>
+
+      <% events.forEach(event => { %>
+        <div class="col-md-3 mb-4">
+          <div class="card">
+            <img src="<%= event.poster || '/img/default-poster.jpg' %>" class="card-img-top" alt="Poster">
+            <div class="card-body">
+              <h5><%= event.title %></h5>
+              <div class="event-details mb-2">
+                <p class="event-location"><span>📍</span> <%= event.venue %>, <%= event.location %></p>
+                <p class="event-date"><span>📅</span> <%= new Date(event.date).toDateString() %></p>
+                <p class="event-time"><span>⏰</span> <%= event.time %></p>
+              </div>
+              <div class="d-flex justify-content-between mt-3">
+                <a href="/events/edit/<%= event._id %>" class="btn btn-sm btn-outline-light">Edit</a>
+                <a href="/events/delete/<%= event._id %>" class="btn btn-sm btn-danger">Delete</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</body>
+</html>

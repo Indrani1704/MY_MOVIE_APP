@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'BingEzy | BookMyShow Clone' %></title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body { margin: 0; font-family: 'Poppins', sans-serif; }
+
+    /* NAVBAR */
+    .navbar-custom {
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+      padding: 10px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; }
+    .navbar-brand img { height: 55px; }
+
+    .brand-text { font-weight: 700; font-size: 1.7rem; color: #e50914; }
+
+    .search-bar {
+      flex: 1;
+      max-width: 480px;
+      margin: 0 25px;
+      position: relative;
+    }
+    .search-bar input {
+      width: 100%; border: 1px solid #ddd; border-radius: 8px;
+      padding: 8px 35px; font-size: .9rem;
+    }
+    .search-bar i { position: absolute; top: 9px; left: 10px; color: #888; }
+
+    .city-btn {
+      border: none;
+      background: none;
+      font-weight: 600;
+      color: #222;
+      cursor: pointer;
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .city-btn i { color: #e50914; margin-left: 4px; }
+
+    .btn-signin {
+      background: linear-gradient(90deg,#e50914,#ff1a1a);
+      color: #fff; border: none; border-radius: 6px;
+      padding: 7px 16px; font-weight: 600;
+    }
+
+    /* SECTION NAV */
+    .section-nav {
+      background: #f8f9fa;
+      padding: 8px 0;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      border-top: 1px solid #eee;
+      border-bottom: 1px solid #eee;
+    }
+    .section-nav a { font-weight: 600; text-decoration: none; color: #333; }
+    .section-nav a.active, .section-nav a:hover { color: #e50914; }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -350px;
+      width: 320px; height: 100%;
+      background: #fff;
+      box-shadow: -4px 0 15px rgba(0,0,0,0.2);
+      transition: .3s ease-in-out;
+      z-index: 2000;
+      overflow-y: auto;
+    }
+    .sidebar.active { right: 0; }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #e50914, #ff4b4b);
+      color: #fff;
+      padding: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sidebar-body { padding: 14px 18px; }
+
+    .sidebar-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; margin-bottom: 6px;
+      background: #f8f9fa; border-radius: 8px;
+      text-decoration: none; color: #222; font-weight: 500;
+    }
+    .sidebar-item:hover { background: #ffe6e8; color: #e50914; }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid #eee; }
+
+    /* AUTH MODAL */
+    .auth-modal .modal-content {
+      border-radius: 18px;
+      padding: 35px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+    }
+    .auth-input { padding-left: 42px; height: 48px; }
+    .auth-group { position: relative; margin-bottom: 15px; }
+    .auth-icon { position: absolute; top: 11px; left: 15px; color: #e50914; font-size: 18px; }
+    .btn-auth {
+      width: 100%; height: 48px;
+      background: linear-gradient(90deg,#e50914,#ff1a1a);
+      border-radius: 10px; color: #fff; border: none;
+      font-weight: 600;
+    }
+.sidebar-item.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+  </style>
+</head>
+
+<body>
+
+<% let currentSection = (typeof activeSection !== 'undefined') ? activeSection : ''; %>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom">
+  <a class="navbar-brand" href="/">
+    <img src="/img/bingezy.2.png" />
+    <span class="brand-text">BingEzy</span>
+  </a>
+
+  <!-- SEARCH BAR -->
+  <div class="search-bar">
+    <i class="bi bi-search"></i>
+    <input id="globalSearch" type="text" placeholder="Search for Movies, Events, Plays, Sports and Activities" />
+  </div>
+
+  <div class="d-flex align-items-center">
+
+    <!-- CITY -->
+    <button class="city-btn" id="selectedCity" data-bs-toggle="modal" data-bs-target="#cityModal">
+      <%= typeof city !== 'undefined' ? city : 'Select City' %> <i class="bi bi-chevron-down"></i>
+    </button>
+
+    <!-- SIDEBAR BUTTON -->
+    <button class="btn btn-signin me-3" id="openSidebar">☰</button>
+
+    <!-- AUTH BUTTONS (Updated as per your requirement) -->
+    <% if (!user) { %>
+
+      <!-- Not logged in → show Login/Register only -->
+      <button class="btn btn-signin" data-bs-toggle="modal" data-bs-target="#authModal">
+        Login / Register
+      </button>
+
+    <% } else { %>
+
+      <!-- Logged in → show Login/Register + Logout (NO PROFILE ICON) -->
+      <button class="btn btn-signin me-2" data-bs-toggle="modal" data-bs-target="#authModal">
+        Login / Register
+      </button>
+
+     
+
+    <% } %>
+
+  </div>
+</nav>
+
+<!-- SECTION NAV -->
+<div class="section-nav">
+  <a href="/user/movies" class="<%= currentSection==='movies'?'active':'' %>">Movies</a>
+  <a href="/user/events" class="<%= currentSection==='events'?'active':'' %>">Events</a>
+  <a href="/user/plays" class="<%= currentSection==='plays'?'active':'' %>">Plays</a>
+  <a href="/user/sports" class="<%= currentSection==='sports'?'active':'' %>">Sports</a>
+</div>
+
+<!-- ===========================
+         SIDEBAR
+=========================== -->
+<div id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div>
+      <h5>Hello 🎬</h5>
+      <% if (user) { %>
+        <small>Welcome back!</small>
+      <% } else { %>
+        <small>Sign in to unlock features</small>
+      <% } %>
+    </div>
+    <button class="btn-close btn-close-white" id="closeSidebar"></button>
+  </div>
+
+  <div class="sidebar-body">
+
+    <div class="sidebar-item"><span>✨ Special Offers</span> <i class="bi bi-stars"></i></div>
+    <div class="sidebar-item"><span>🔔 Notifications</span> <i class="bi bi-bell"></i></div>
+
+    <a id="ordersLink" class="sidebar-item disabled"><span>🛒 Your Orders</span><i class="bi bi-chevron-right"></i></a>
+    <a id="libraryLink" class="sidebar-item disabled"><span>🎞️ Stream Library</span><i class="bi bi-chevron-right"></i></a>
+
+    <a href="/support" class="sidebar-item"><span>❓ Help & Support</span><i class="bi bi-headset"></i></a>
+
+  </div>
+
+  <div class="sidebar-footer">
+
+    <% if (user) { %>
+      <a href="/auth/logout" class="btn-sidebar-auth text-decoration-none btn btn-danger w-100">
+        Logout
+      </a>
+    <% } else { %>
+      <button class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#authModal">
+        Login / Register
+      </button>
+    <% } %>
+
+  </div>
+</div>
+
+<!-- ===========================
+       CITY MODAL
+=========================== -->
+<div class="modal fade" id="cityModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content p-4">
+      <h5 class="text-danger fw-bold">Select City</h5>
+
+      <div class="row g-3 mt-2">
+        <% ['Kolkata','Delhi','Mumbai','Bangalore','Hyderabad','Chennai','Pune','Kochi','Jaipur','Lucknow'].forEach(c => { %>
+          <div class="col-6 col-md-3">
+            <div class="city-box" onclick="selectCity('<%= c %>')"><%= c %></div>
+          </div>
+        <% }) %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+       AUTH MODAL
+=========================== -->
+<div class="modal fade auth-modal" id="authModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <h3 class="text-center text-danger mb-3" id="authTitle">Welcome Back</h3>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <div class="auth-group">
+         
+          <input name="email" class="form-control auth-input" placeholder="Email"/>
+        </div>
+        <div class="auth-group">
+         
+          <input name="password" type="password" class="form-control auth-input" placeholder="Password"/>
+        </div>
+
+        <button type="submit" class="btn-auth">Login</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="d-none">
+        <div class="auth-group">
+          
+          <input name="name" class="form-control auth-input" placeholder="Full Name"/>
+        </div>
+        <div class="auth-group">
+       
+          <input name="email" class="form-control auth-input" placeholder="Email"/>
+        </div>
+        <div class="auth-group">
+         
+          <input name="password" type="password" class="form-control auth-input" placeholder="Password"/>
+        </div>
+
+        <button type="submit" class="btn-auth">Register</button>
+      </form>
+
+      <p class="text-center mt-3">
+        <span id="switchToLogin" class="text-danger">Login</span> |
+        <span id="switchToRegister" class="text-danger">Register</span>
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+/* SIDEBAR OPEN/CLOSE */
+openSidebar.onclick = () => sidebar.classList.add('active');
+closeSidebar.onclick = () => sidebar.classList.remove('active');
+
+/* CITY */
+function selectCity(c) {
+  localStorage.setItem("selectedCity", c);
+  selectedCity.innerHTML = c + ' <i class="bi bi-chevron-down"></i>';
+  bootstrap.Modal.getInstance(document.getElementById("cityModal")).hide();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const c = localStorage.getItem("selectedCity");
+  if (c) selectedCity.innerHTML = c + ' <i class="bi bi-chevron-down"></i>';
+});
+
+/* TOGGLE AUTH FORMS */
+switchToRegister.onclick = () => {
+  loginForm.classList.add("d-none");
+  registerForm.classList.remove("d-none");
+  authTitle.textContent = "Create Account";
+};
+switchToLogin.onclick = () => {
+  registerForm.classList.add("d-none");
+  loginForm.classList.remove("d-none");
+  authTitle.textContent = "Welcome Back";
+};
+
+/* UNLOCK SIDEBAR LINKS IF LOGGED IN */
+document.addEventListener("DOMContentLoaded", () => {
+  const logged = <%= user ? 'true' : 'false' %>;
+  if (logged) {
+    ordersLink.classList.remove("disabled");
+    ordersLink.href = "/user/orders";
+    libraryLink.classList.remove("disabled");
+    libraryLink.href = "/user/library";
+  }
+});
+
+/* GLOBAL SEARCH */
+const allSearchItems = [
+  ...(<%- JSON.stringify(locals.movies || []) %>).map(m => ({type:"movie", id:m._id, title:m.name})),
+  ...(<%- JSON.stringify(locals.events || []) %>).map(e => ({type:"event", id:e._id, title:e.title})),
+  ...(<%- JSON.stringify(locals.plays || []) %>).map(p => ({type:"play", id:p._id, title:p.title})),
+  ...(<%- JSON.stringify(locals.sports || []) %>).map(s => ({type:"sport", id:s._id, title:s.title})),
+];
+const routes = { movie:"/bookings/movies/", event:"/bookings/events/", play:"/bookings/plays/", sport:"/bookings/sports/" };
+
+globalSearch.addEventListener("keydown",(e)=>{
+  if(e.key==="Enter"){
+    const q=e.target.value.trim().toLowerCase();
+    const f=allSearchItems.find(i=>i.title.toLowerCase().includes(q));
+    if(f) location.href=routes[f.type]+f.id;
+    else Swal.fire("No results found!");
+  }
+});
+
+/* AJAX LOGIN */
+loginForm.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const email=loginForm.email.value, pass=loginForm.password.value;
+
+  const res=await fetch("/auth/login",{method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify({email,password:pass})});
+  const data=await res.json();
+
+  if(!data.success){ Swal.fire("Login Failed",data.message,"error"); return; }
+
+  Swal.fire("Welcome",data.message,"success").then(()=>location.href=data.redirect||"/");
+});
+
+/* AJAX REGISTER */
+registerForm.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const name=registerForm.name.value, email=registerForm.email.value, pass=registerForm.password.value;
+
+  const res=await fetch("/auth/signup",{method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify({name,email,password:pass})});
+  const data=await res.json();
+
+  if(!data.success){ Swal.fire("Registration Failed",data.message,"error"); return; }
+
+  Swal.fire({
+    icon:"success",
+    title:"Registration Successful",
+    html:`Verification email sent to <b>${email}</b>.`
+  }).then(()=>{
+    registerForm.classList.add("d-none");
+    loginForm.classList.remove("d-none");
+    authTitle.textContent="Welcome Back";
+  });
+});
+/* ENABLE / DISABLE SIDEBAR LINKS BASED ON LOGIN STATE */
+document.addEventListener("DOMContentLoaded", () => {
+  const isLoggedIn = <%= user ? 'true' : 'false' %>;
+  const orders = document.getElementById("ordersLink");
+  const library = document.getElementById("libraryLink");
+
+  if (isLoggedIn) {
+    // ENABLE LINKS
+    orders.classList.remove("disabled");
+    orders.href = "/user/orders";
+
+    library.classList.remove("disabled");
+    library.href = "/user/library";
+  } else {
+    // DISABLE LINKS
+    orders.classList.add("disabled");
+    orders.removeAttribute("href");
+
+    library.classList.add("disabled");
+    library.removeAttribute("href");
+  }
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<%- include('../../partials/header') %>
+
+<style>
+  body { background-color: #f5f7fa; font-family: 'Poppins', sans-serif; }
+  .filter-section { background: #fff; border-radius: 10px; padding: 20px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.08); }
+  .filter-option button {
+    margin: 4px; border: 1px solid #e50914; color: #e50914;
+    background: #fff; border-radius: 20px; padding: 5px 15px;
+    font-size: 0.85rem; transition: all 0.3s ease;
+  }
+  .filter-option button.active, .filter-option button:hover {
+    background: #e50914; color: #fff;
+  }
+  .movie-card {
+    display: flex; flex-direction: column; height: 100%;
+  }
+  .movie-poster img {
+    width: 100%; height: 260px; object-fit: cover; border-radius: 10px;
+  }
+  .movie-title { font-weight: 600; margin-top: 10px; text-align: center; }
+  .section-heading { font-weight: 700; color: #e50914; }
+</style>
+
+<div class="container-fluid mt-5 pt-4">
+  <div class="row">
+    <!-- Filters -->
+    <div class="col-md-3 mb-4">
+      <!-- 🔍 Search -->
+      <div class="filter-section mb-4">
+        <h6 class="fw-semibold mb-2">Search Event</h6>
+        <input type="text" id="searchInput" class="form-control" placeholder="Search by name or city...">
+      </div>
+
+      <!-- 📅 Date -->
+      <div class="filter-section mb-4">
+        <h6>Date</h6>
+        <div class="filter-option">
+          <% ['Today','Tomorrow'].forEach(d => { %>
+            <button class="ajax-filter" data-type="date" data-value="<%= d %>"><%= d %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- 🏙️ City -->
+      <div class="filter-section mb-4">
+        <h6>City</h6>
+        <div class="filter-option">
+          <% [
+            'Kolkata','Delhi','Mumbai','Bangalore','Hyderabad','Chennai',
+            'Pune','Ahmedabad','Jaipur','Lucknow','Indore','Chandigarh','Goa','Surat','Bhopal'
+          ].forEach(c => { %>
+            <button class="ajax-filter" data-type="city" data-value="<%= c %>"><%= c %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- 🏛️ Venue -->
+      <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#venueModal">
+        Browse by Venue
+      </button>
+    </div>
+
+    <!-- Event Cards -->
+    <div class="col-md-9">
+      <h4 class="section-heading mb-4">All Events</h4>
+      <div id="eventsGrid" class="row">
+        <% if (events && events.length) { %>
+          <% events.forEach(event => { %>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4 d-flex">
+              <div class="movie-card bg-white p-2 rounded shadow-sm w-100">
+                <div class="movie-poster">
+                  <img src="<%= event.poster || '/img/default-event.jpg' %>" alt="<%= event.title %>">
+                </div>
+                <div class="movie-title"><%= event.title %></div>
+                <p class="text-center text-muted mb-1"><%= new Date(event.date).toDateString() %></p>
+                <p class="text-center text-muted small"><%= event.venue %> - <%= event.location %></p>
+                <div class="mt-auto text-center">
+                  <a href="/bookings/events/<%= event._id %>" class="btn btn-danger btn-sm mt-2 w-100">Book 🎟️</a>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p class="text-center text-muted">No events available.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🏛️ Venue Modal -->
+<div class="modal fade" id="venueModal" tabindex="-1" aria-labelledby="venueModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select a Venue</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <% if (venues && venues.length) { %>
+          <% venues.forEach(v => { %>
+            <button class="btn btn-outline-danger w-100 mb-2 venue-btn" data-id="<%= v %>">
+              🎪 <%= v %>
+            </button>
+          <% }) %>
+        <% } else { %>
+          <p class="text-muted">No venues available.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filters = document.querySelectorAll('.ajax-filter');
+  const searchInput = document.getElementById('searchInput');
+  const eventsGrid = document.getElementById('eventsGrid');
+  const venueBtns = document.querySelectorAll('.venue-btn');
+
+  async function updateEvents(params = {}) {
+    const res = await fetch(`/user/events?${new URLSearchParams(params)}`, {
+      headers: { Accept: 'application/json' }
+    });
+    const data = await res.json();
+    eventsGrid.innerHTML = "";
+
+    if (!data.events?.length) {
+      eventsGrid.innerHTML = "<p class='text-muted text-center'>No events found.</p>";
+      return;
+    }
+
+    data.events.forEach(event => {
+      const card = document.createElement('div');
+      card.className = "col-lg-3 col-md-4 col-sm-6 mb-4 d-flex";
+      card.innerHTML = `
+        <div class="movie-card bg-white p-2 rounded shadow-sm w-100">
+          <div class="movie-poster">
+            <img src="${event.poster || '/img/default-event.jpg'}" alt="${event.title}">
+          </div>
+          <div

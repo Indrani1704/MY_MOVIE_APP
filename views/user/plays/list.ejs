@@ -1,0 +1,265 @@
+<%- include('../../partials/header') %>
+
+<style>
+  body {
+    background-color: #f5f7fa;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Sidebar Filter Section */
+  .filter-section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.08);
+    margin-bottom: 1.2rem;
+  }
+
+  .filter-section h6 {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #111;
+    margin-bottom: 10px;
+  }
+
+  .filter-option button {
+    margin: 4px;
+    border: 1px solid #e50914;
+    color: #e50914;
+    background: #fff;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+  }
+
+  .filter-option button.active,
+  .filter-option button:hover {
+    background: #e50914;
+    color: #fff;
+  }
+
+  /* Play Card */
+  .play-card {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    height: 420px;
+  }
+
+  .play-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .poster-container {
+    position: relative;
+    height: 270px;
+    overflow: hidden;
+  }
+
+  .poster-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .play-date {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+
+  .play-info {
+    padding: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .play-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #111;
+    margin-bottom: 3px;
+  }
+
+  .play-venue {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 10px;
+  }
+
+  .section-heading {
+    font-weight: 700;
+    color: #e50914;
+  }
+</style>
+
+<div class="container-fluid mt-5 pt-4">
+  <div class="row">
+    <!-- Sidebar Filters -->
+    <div class="col-md-3 mb-4">
+      <div class="filter-section mb-4">
+        <h6 class="fw-semibold mb-2">Search Play</h6>
+        <input
+          type="text"
+          id="searchInput"
+          class="form-control"
+          placeholder="Search by play name or venue..."
+        />
+      </div>
+
+      <div class="filter-section">
+        <h6>Date</h6>
+        <div class="filter-option">
+          <% ['today', 'tomorrow', 'weekend'].forEach(d => { %>
+            <button class="ajax-filter" data-type="date" data-value="<%= d %>">
+              <%= d.charAt(0).toUpperCase() + d.slice(1) %>
+            </button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h6>City</h6>
+        <div class="filter-option">
+          <% ['Kolkata', 'Delhi', 'Bangalore'].forEach(cityBtn => { %>
+            <button class="ajax-filter" data-type="city" data-value="<%= cityBtn %>"><%= cityBtn %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h6>Language</h6>
+        <div class="filter-option">
+          <% ['Bengali','English','Hindi','Tamil','Telugu'].forEach(lang => { %>
+            <button class="ajax-filter" data-type="language" data-value="<%= lang %>"><%= lang %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#venueModal">
+        Browse by Venues
+      </button>
+    </div>
+
+    <!-- Plays Grid -->
+    <div class="col-md-9">
+      <h4 class="section-heading mb-3">Plays in <%= city %></h4>
+
+      <div id="playsGrid" class="row">
+        <% if (plays.length === 0) { %>
+          <p class="text-muted">No plays found.</p>
+        <% } else { %>
+          <% plays.forEach(play => { %>
+            <div class="col-md-3 mb-4 d-flex">
+              <div class="play-card flex-fill">
+                <div class="poster-container">
+                  <img src="<%= play.poster || '/img/default-play.jpg' %>" alt="<%= play.title %>">
+                  
+                </div>
+                <div class="play-info">
+                  <div>
+                    <div class="play-title"><%= play.title %></div>
+                    <div class="play-venue"><%= play.venue || 'Venue not specified' %></div>
+                  </div>
+                  <a href="/bookings/plays/<%= play._id %>" class="btn btn-danger btn-sm mt-2">Book 🎟️</a>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Venue Modal -->
+<div class="modal fade" id="venueModal" tabindex="-1" aria-labelledby="venueModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select a Venue</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <% auditoria.forEach(aud => { %>
+          <button class="btn btn-outline-danger w-100 mb-2 ajax-filter" data-type="venue" data-value="<%= aud.name %>">
+            🎭 <%= aud.name %> - <%= aud.location %>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const filters = document.querySelectorAll(".ajax-filter");
+  const playsGrid = document.getElementById("playsGrid");
+  const searchInput = document.getElementById("searchInput");
+
+  const updatePlays = async (params) => {
+    const query = new URLSearchParams(params).toString();
+    const res = await fetch(`/user/plays?${query}`, { headers: { Accept: "application/json" } });
+    const data = await res.json();
+
+    playsGrid.innerHTML = "";
+    if (!data.plays.length) {
+      playsGrid.innerHTML = "<p class='text-muted'>No plays found.</p>";
+      return;
+    }
+
+    data.plays.forEach(play => {
+      const dateStr = play.date
+        ? new Date(play.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+        : "";
+      const card = document.createElement("div");
+      card.className = "col-md-3 mb-4 d-flex";
+      card.innerHTML = `
+        <div class="play-card flex-fill">
+          <div class="poster-container">
+            <img src="${play.poster || '/img/default-play.jpg'}" alt="${play.title}">
+            ${dateStr ? `<div class='play-date'>${dateStr}</div>` : ""}
+          </div>
+          <div class="play-info">
+            <div>
+              <div class="play-title">${play.title}</div>
+              <div class="play-venue">${play.venue || "Venue not specified"}</div>
+            </div>
+            <a href="/bookings/plays/${play._id}" class="btn btn-danger btn-sm mt-2">Book 🎟️</a>
+          </div>
+        </div>`;
+      playsGrid.appendChild(card);
+    });
+  };
+
+  filters.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const type = btn.dataset.type;
+      const value = btn.dataset.value;
+      updatePlays({ [type]: value });
+      filters.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  searchInput.addEventListener("keyup", () => {
+    const search = searchInput.value.trim();
+    updatePlays({ search });
+  });
+});
+</script>
+
+<%- include('../../partials/footer') %>

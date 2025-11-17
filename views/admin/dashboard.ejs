@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | BookMyShow</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: #0d0d0d;
+      color: #ffffff;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .main-content {
+      margin-left: 230px;
+      padding: 3rem;
+      min-height: 100vh;
+    }
+
+    .card-box {
+      background: linear-gradient(135deg, #1a1a1a, #111);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(229, 9, 20, 0.25);
+      transition: 0.3s;
+    }
+
+    .card-box:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 28px rgba(229, 9, 20, 0.5);
+    }
+
+    .chart-box {
+      background: #151515;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.15);
+      border: 1px solid #2a2a2a;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.7s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <%- include('../partials/sidebar', { page: 'dashboard' }) %>
+
+  <div class="main-content fade-in">
+
+    <h3 class="text-center mb-5">📊 Admin Dashboard Analytics</h3>
+
+    <!-- TOP SUMMARY CARDS -->
+    <div class="row text-center g-4">
+
+      <div class="col-md-3">
+        <div class="card-box">
+          <h6 class="text-danger">🎬 Movies</h6>
+          <h2><%= movieCount %></h2>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card-box">
+          <h6 class="text-danger">🏢 Theaters</h6>
+          <h2><%= theaterCount %></h2>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card-box">
+          <h6 class="text-danger">🎟️ Bookings</h6>
+          <h2><%= bookingCount %></h2>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card-box">
+          <h6 class="text-danger">👥 Users</h6>
+          <h2><%= userCount %></h2>
+        </div>
+      </div>
+
+    </div>
+
+  
+
+    <!-- RECENT USERS -->
+    <h4 class="mt-5 mb-3">👤 Recently Registered Users</h4>
+
+    <div class="table-responsive">
+      <table class="table table-dark table-bordered text-center">
+        <thead class="table-danger">
+          <tr><th>Name</th><th>Email</th><th>Joined</th></tr>
+        </thead>
+        <tbody>
+          <% if (recentUsers.length) { recentUsers.forEach(u => { %>
+            <tr>
+              <td><%= u.name %></td>
+              <td><%= u.email %></td>
+              <td><%= new Date(u.createdAt).toLocaleDateString() %></td>
+            </tr>
+          <% }) } else { %>
+            <tr><td colspan="3" class="py-3 text-secondary">No new users</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BAR GRAPH: TICKETS SOLD BY CATEGORY -->
+    <div class="row mt-5">
+      <div class="col-md-12">
+        <div class="chart-box">
+          <h5 class="text-danger mb-3">📊 Tickets Sold by Category</h5>
+          <canvas id="ticketCategoryBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BAR CHART SCRIPT -->
+  <script>
+    const barLabels = <%- JSON.stringify(ticketCategoryLabels) %>;
+    const barValues = <%- JSON.stringify(ticketCategoryValues) %>;
+
+    new Chart(document.getElementById("ticketCategoryBarChart"), {
+      type: "bar",
+      data: {
+        labels: barLabels,
+        datasets: [{
+          label: "Tickets Sold",
+          data: barValues,
+          backgroundColor: ["#e50914","#ff7b00","#ffd500","#00c853"]
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { labels: { color: "#fff" } }
+        },
+        scales: {
+          x: { ticks: { color: "#fff" } },
+          y: { ticks: { color: "#fff" } }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

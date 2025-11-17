@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Bookings | BookMyShow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .main-content {
+      margin-left: 230px;
+      padding: 3rem;
+      min-height: 100vh;
+    }
+
+    /* Full-width booking row */
+    .booking-row {
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(229, 9, 20, 0.15);
+    }
+
+    .booking-row:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(229, 9, 20, 0.25);
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e50914;
+    }
+
+    .info {
+      color: #ccc;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .badge-status {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: #e50914;
+      color: #fff;
+    }
+
+    .btn-cancel {
+      padding: 4px 12px;
+      border: 1px solid #fff;
+      color: #fff;
+      font-size: 0.8rem;
+      border-radius: 4px;
+    }
+
+    .btn-cancel:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .no-bookings {
+      color: #aaa;
+      text-align: center;
+      margin-top: 40px;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <%- include('../partials/sidebar', { page: 'bookings' }) %>
+
+  <div class="main-content">
+    <h3 class="text-danger fw-bold mb-4">🎟️ My Booking History</h3>
+
+    <% if (bookings.length === 0) { %>
+      <p class="no-bookings">No bookings found.</p>
+    <% } %>
+
+    <% bookings.forEach(b => { %>
+
+      <% 
+        // Detect Title 
+        const title = b.movie?.name || b.play?.title || b.event?.title || b.sport?.title;
+
+        // Detect Venue
+        let venue = "N/A";
+        if (b.theater) venue = `${b.theater.name}, ${b.theater.location}`;
+        else if (b.event) venue = b.event.venue;
+        else if (b.sport) venue = b.sport.venue;
+      %>
+
+      <div class="booking-row">
+
+        <!-- Left Content -->
+        <div>
+          <div class="title">🎬 <%= title %></div>
+
+          <div class="info">🏛️ <%= venue %></div>
+          <div class="info">🕙 Show Time: <%= b.showTiming %></div>
+          <div class="info">📅 Date: <%= b.showDate %></div>
+          <div class="info">🎟️ Tickets: <%= b.tickets %></div>
+        </div>
+
+        <!-- Right Side -->
+        <div class="text-end">
+          <span class="badge-status"><%= b.status %></span>
+
+          <% if (b.status === "Booked") { %>
+            <a href="/bookings/cancel/<%= b._id %>" class="btn-cancel ms-2">Cancel</a>
+          <% } %>
+        </div>
+
+      </div>
+
+    <% }) %>
+
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+
+<style>
+  body{ background:#f3f3f3; font-family:'Poppins',sans-serif; }
+
+  .privacy-wrapper{
+    max-width:950px;
+    margin:40px auto;
+    padding:40px;
+    border-radius:20px;
+    background:#fff;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);
+    animation: fadeIn 0.6s ease;
+  }
+
+  h2{
+    font-size:2rem;
+    font-weight:700;
+    color:#e50914;
+    margin-bottom:20px;
+  }
+
+  h4{
+    font-weight:600;
+    margin-top:25px;
+    font-size:1.2rem;
+    display:flex;
+    align-items:center;
+    color:#222;
+  }
+
+  h4 i{
+    color:#e50914;
+    margin-right:10px;
+    font-size:1.3rem;
+  }
+
+  p{
+    color:#555;
+    font-size:0.95rem;
+    margin-top:8px;
+    line-height:1.7;
+  }
+
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+</style>
+
+<div class="privacy-wrapper">
+
+  <h2>Privacy Policy</h2>
+  <p>We respect your privacy and are committed to protecting your personal information.</p>
+
+  <h4><i class="bi bi-person"></i> Information Collected</h4>
+  <p>We collect your name, email, phone and booking details to process your orders efficiently.</p>
+
+  <h4><i class="bi bi-lock"></i> Data Security</h4>
+  <p>Your data is encrypted and never shared with unauthorized parties. Payments are handled exclusively by Razorpay.</p>
+
+  <h4><i class="bi bi-envelope"></i> Communication</h4>
+  <p>We send booking updates and offers. You may unsubscribe any time.</p>
+
+  <h4><i class="bi bi-trash"></i> Delete Your Data</h4>
+  <p>You can request full account and data deletion by contacting our support team.</p>
+
+  <h4><i class="bi bi-shield-check"></i> Policy Updates</h4>
+  <p>This policy may be updated in the future. Continued use means acceptance of updates.</p>
+
+</div>
+
+<%- include('../partials/footer') %>

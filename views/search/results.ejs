@@ -1,0 +1,37 @@
+<%- include('../partials/navbar') %>
+
+<div class="container mt-5 pt-5">
+  <h3 class="text-danger mb-4">Search Results for "<%= query %>"</h3>
+
+  <% if (!movies.length && !events.length && !plays.length && !sports.length) { %>
+    <p>No results found.</p>
+  <% } %>
+
+  <% if (movies.length) { %>
+    <h5 class="mt-4">🎞️ Movies</h5>
+    <div class="row">
+      <% movies.forEach(movie => { %>
+        <div class="col-md-3 mb-3">
+          <a href="/bookings/movies/<%= movie._id %>" class="text-decoration-none text-dark">
+            <img src="<%= movie.poster %>" class="img-fluid rounded mb-2" alt="<%= movie.name %>">
+            <h6><%= movie.name %></h6>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (sports.length) { %>
+    <h5 class="mt-4">🏆 Sports</h5>
+    <div class="row">
+      <% sports.forEach(sport => { %>
+        <div class="col-md-3 mb-3">
+          <a href="/bookings/sports/<%= sport._id %>" class="text-decoration-none text-dark">
+            <img src="<%= sport.poster %>" class="img-fluid rounded mb-2" alt="<%= sport.title %>">
+            <h6><%= sport.title %></h6>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

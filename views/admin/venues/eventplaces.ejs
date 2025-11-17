@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Event Places | Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #0d0d0d;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      display: flex;
+    }
+
+    .main-content {
+      margin-left: 230px;
+      padding: 3rem;
+      width: 100%;
+      background: #0d0d0d;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .main-header h3 {
+      color: #e50914;
+      font-weight: 700;
+    }
+
+    .main-header .btn-danger {
+      background: linear-gradient(90deg, #e50914, #ff1a1a);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      padding: 8px 18px;
+      transition: all 0.3s ease;
+    }
+
+    .main-header .btn-danger:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
+    }
+
+    /* Cards Grid */
+    .venue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .venue-card {
+      background: linear-gradient(145deg, #1a1a1a, #111);
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 1.8rem;
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.1);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .venue-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 25px rgba(229, 9, 20, 0.25);
+    }
+
+    .venue-card h5 {
+      color: #ff1a1a;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .venue-card p {
+      color: #bbb;
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .venue-card .stat {
+      color: #e50914;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-top: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .city-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #e50914;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 20px;
+      text-transform: capitalize;
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #777;
+      margin-top: 5rem;
+    }
+
+    .empty-state h5 {
+      color: #e50914;
+      font-weight: 600;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <%- include('../../partials/sidebar', { page: 'eventplaces' }) %>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="main-header">
+      <h3>🎤 Manage Event Places</h3>
+      <div>
+        <a href="/admin/venues/eventplaces/add" class="btn btn-danger me-2">➕ Add Event Place</a>
+        <a href="/admin/venues/eventplaces/assign" class="btn btn-danger">🎟️ Assign Event</a>
+      </div>
+    </div>
+
+    <% if (eventplaces.length > 0) { %>
+      <div class="venue-grid">
+        <% eventplaces.forEach(place => { %>
+          <div class="venue-card">
+            <span class="city-badge"><%= place.location || "Unknown" %></span>
+            <h5><%= place.name %></h5>
+            <p>📍 Location: <%= place.location || "Unknown" %></p>
+            <p>🏢 Capacity: <%= place.capacity || "N/A" %></p>
+            <p>🎫 Events Assigned: <%= place.events ? place.events.length : 0 %></p>
+            <div class="stat">
+              <span>Last Updated:</span>
+              <small><%= place.updatedAt ? place.updatedAt.toLocaleDateString() : "N/A" %></small>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h5>No Event Places Found</h5>
+        <p>Start by adding your first event place below.</p>
+        <a href="/admin/venues/eventplaces/add" class="btn btn-danger mt-3">Add Event Place</a>
+      </div>
+    <% } %>
+  </div>
+
+</body>
+</html>

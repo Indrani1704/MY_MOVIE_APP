@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Support Chat (Admin)</title>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background:#0d0d0d; color:#fff; font-family:Poppins, sans-serif; }
+
+    .main { margin-left:230px; padding:20px; }
+
+    .chat-box {
+      background:#111;
+      min-height:420px;
+      border-radius:15px;
+      padding:18px;
+      overflow-y:auto;
+    }
+
+    .chat-row {
+      display:flex;
+      margin-bottom:15px;
+      align-items:flex-end;
+    }
+
+    .chat-row.user { justify-content:flex-start; }
+    .chat-row.admin { justify-content:flex-end; }
+
+    .avatar {
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      background:#333;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:0 10px;
+      font-weight:600;
+    }
+
+    .msg-bubble {
+      max-width:70%;
+      padding:10px 14px;
+      border-radius:15px;
+      font-size:0.9rem;
+      line-height:1.3;
+    }
+
+    .msg-user {
+      background:#222;
+      border:1px solid #333;
+      border-bottom-left-radius:5px;
+    }
+
+    .msg-admin {
+      background:#e50914;
+      color:#fff;
+      border-bottom-right-radius:5px;
+    }
+
+    small.time {
+      color:#ffffff;
+      font-size:0.75rem;
+      margin-top:4px;
+      display:block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <%- include('../partials/sidebar', { page: 'support' }) %>
+
+  <div class="main">
+
+    <h3 class="text-danger mb-2">Chat Room</h3>
+
+    <p>
+      👤 <strong><%= user?.name %></strong>
+      <br>
+      <small class="text-muted"><%= user?.email %></small>
+    </p>
+
+    <!-- CHAT WINDOW -->
+    <div id="messages" class="chat-box">
+      
+      <% messages.forEach(m => { %>
+
+        <div class="chat-row <%= m.sender %>">
+          
+          <% if (m.sender === 'user') { %>
+            <div class="avatar"><%= user?.name?.charAt(0) %></div>
+          <% } %>
+
+          <div>
+            <div class="msg-bubble <%= m.sender === 'user' ? 'msg-user' : 'msg-admin' %>">
+              <%= m.message %>
+            </div>
+            <small class="time"><%= new Date(m.createdAt).toLocaleString() %></small>
+          </div>
+
+          <% if (m.sender === 'admin') { %>
+            <div class="avatar">A</div>
+          <% } %>
+
+        </div>
+
+      <% }) %>
+
+    </div>
+
+    <!-- INPUT BAR -->
+    <div class="input-group mt-3">
+      <input id="text" class="form-control" placeholder="Reply to user..." />
+      <button id="send" class="btn btn-danger">Send</button>
+    </div>
+
+  </div>
+
+  <script>
+    const socket = io();
+    const roomId = "<%= roomId %>";
+
+    socket.emit("joinRoom", { roomId: "admin", isAdmin: true, name: "Admin" });
+    socket.emit("adminJoinRoom", { roomId });
+
+    const messagesEl = document.getElementById("messages");
+    const text = document.getElementById("text");
+    const send = document.getElementById("send");
+
+    function appendMessage(sender, message, time) {
+      const bubble = `
+        <div class="chat-row ${sender}">
+        
+          ${sender === "user" ? `
+            <div class="avatar"><%= user?.name?.charAt(0) %></div>
+          ` : ""}
+
+          <div>
+            <div class="msg-bubble ${sender === 'user' ? 'msg-user' : 'msg-admin'}">
+              ${message}
+            </div>
+            <small class="time">${new Date(time || Date.now()).toLocaleString()}</small>
+          </div>
+
+          ${sender === "admin" ? `<div class="avatar">A</div>` : ""}
+
+        </div>
+      `;
+
+      messagesEl.innerHTML += bubble;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    send.addEventListener("click", () => {
+      const msg = text.value.trim();
+      if (!msg) return;
+
+      socket.emit("supportMessage", {
+        roomId,
+        sender: "admin",
+        message: msg
+      });
+
+      appendMessage("admin", msg);
+      text.value = "";
+    });
+
+    socket.on("newMessage", (data) => {
+      if (String(data.roomId) !== roomId) return;
+      appendMessage(data.sender, data.message, data.createdAt);
+    });
+  </script>
+
+</body>
+</html>

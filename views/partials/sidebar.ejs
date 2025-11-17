@@ -1,0 +1,104 @@
+<!-- Sidebar -->
+<div class="sidebar d-flex flex-column justify-content-between p-3"
+     style="width:230px;min-height:100vh;max-height:100vh;position:fixed;top:0;left:0;background:#000;border-right:1px solid #222;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#e50914 #111;">
+
+  <!-- 🏠 DASHBOARD HEADER -->
+  <div class="text-center mb-4" style="border-bottom:1px solid #222; padding-bottom:12px;">
+    <a href="/admin/dashboard"
+       class="text-decoration-none text-uppercase fw-bold <%= page === 'dashboard' ? 'text-danger' : 'text-light' %>"
+       style="font-size:1.3rem; letter-spacing:0.5px;">
+      📊 Dashboard
+    </a>
+  </div>
+
+  <!-- Top Section -->
+  <div>
+    <ul class="nav flex-column">
+
+      <!-- Movies & Theaters -->
+      <li class="nav-item mt-2 mb-1 text-uppercase small text-secondary px-2">
+        Venue Management
+      </li>
+
+      <li class="nav-item mb-2">
+        <a href="/theaters"
+           class="nav-link text-light <% if(page==='theaters'){ %>fw-bold text-danger active-link<% } %>">
+           🎞️ Theaters
+        </a>
+      </li>
+
+      <li class="nav-item mb-2">
+        <a href="/admin/venues/auditoriums"
+           class="nav-link text-light <% if(page==='auditoriums'){ %>fw-bold text-danger active-link<% } %>">
+          🏛️ Auditoriums
+        </a>
+      </li>
+
+      <li class="nav-item mb-2">
+        <a href="/admin/venues/stadiums"
+           class="nav-link text-light <% if(page==='stadiums'){ %>fw-bold text-danger active-link<% } %>">
+          🏟️ Stadiums
+        </a>
+      </li>
+
+      <li class="nav-item mb-2">
+        <a href="/admin/venues/eventplaces"
+           class="nav-link text-light <% if(page==='eventplaces'){ %>fw-bold text-danger active-link<% } %>">
+          🎤 Event Places
+        </a>
+      </li>
+
+      <!-- Live Experiences -->
+      <li class="nav-item mt-3 mb-1 text-uppercase small text-secondary px-2">
+        Shows & Live Experiences
+      </li>
+      <li class="nav-item mb-2">
+        <a href="/movies"
+           class="nav-link text-light <% if(page==='movies'){ %>fw-bold text-danger active-link<% } %>">
+          🎬 Movies
+        </a>
+      </li>
+      <li class="nav-item mb-2">
+        <a href="/events"
+           class="nav-link text-light <% if(page==='events'){ %>fw-bold text-danger active-link<% } %>">
+          🎤 Events
+        </a>
+      </li>
+      <li class="nav-item mb-2">
+        <a href="/plays"
+           class="nav-link text-light <% if(page==='plays'){ %>fw-bold text-danger active-link<% } %>">
+          🎭 Plays
+        </a>
+      </li>
+      <li class="nav-item mb-2">
+        <a href="/sports"
+           class="nav-link text-light <% if(page==='sports'){ %>fw-bold text-danger active-link<% } %>">
+          ⚽ Sports
+        </a>
+      </li>
+
+      <!-- Bookings & Users -->
+      <li class="nav-item mt-3 mb-1 text-uppercase small text-secondary px-2">
+        Administration
+      </li>
+      <li class="nav-item mb-2">
+        <a href="/admin/bookings"
+           class="nav-link text-light <% if(page==='bookings'){ %>fw-bold text-danger active-link<% } %>">
+          🎟️ Bookings
+        </a>
+      </li>
+      <!-- Support Chat -->
+<li class="nav-item mb-2">
+  <a href="/admin/support"
+     class="nav-link text-light <% if(page==='support'){ %>fw-bold text-danger active-link<% } %>">
+     💬 Support Chat
+  </a>
+</li>
+
+      <!-- Logout -->
+      <li class="nav-item mt-3 mb-2">
+        <a href="/logout" class="nav-link text-light">🚪 Logout</a>
+      </li>
+    </ul>
+  </div>
+</div>

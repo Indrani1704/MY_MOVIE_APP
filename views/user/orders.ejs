@@ -1,0 +1,134 @@
+<%- include('../partials/header') %>
+
+<style>
+  body {
+    background: #f8f9fa;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  h3 {
+    font-weight: 700;
+    color: #e50914;
+  }
+
+  /* CARD */
+  .order-card {
+    display: flex;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: .3s;
+    height: 150px;
+  }
+  .order-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+
+  .order-img {
+    width: 120px;
+    height: 150px;
+    object-fit: cover;
+    border-right: 3px dotted #e50914;
+  }
+
+  .order-body {
+    flex: 1;
+    padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .order-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111;
+  }
+
+  .order-info {
+    margin-top: 5px;
+    font-size: .9rem;
+    color: #444;
+    line-height: 1.4;
+  }
+
+  .order-footer {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .status-btn {
+    background: #e50914;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+</style>
+
+<div class="container mt-5 pt-3">
+  <h3 class="mb-4">🎟️ Your Orders</h3>
+
+  <% if (!bookings.length) { %>
+    <p class="text-center text-muted">You haven't booked any tickets yet.</p>
+  <% } else { %>
+
+    <div class="row gy-3">
+
+      <% bookings.forEach(b => { 
+        const poster = b.booking.movie?.poster 
+                    || b.booking.play?.poster
+                    || b.booking.event?.poster
+                    || b.booking.sport?.poster 
+                    || '/img/default.jpg';
+
+        const title = b.booking.movie?.name 
+                    || b.booking.play?.title
+                    || b.booking.event?.title
+                    || b.booking.sport?.title;
+
+        const venue = b.booking.theater 
+                      ? `${b.booking.theater.name}, ${b.booking.theater.location}`
+                      : b.booking.event?.venue || b.booking.sport?.venue || "Online";
+
+      %>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="order-card">
+
+          <img src="<%= poster %>" class="order-img" alt="Poster">
+
+          <div class="order-body">
+
+            <div class="order-title"><%= title %></div>
+
+            <div class="order-info">
+              🎭 <%= b.booking.category %><br>
+              🎫 <%= b.booking.tickets %> ticket(s)<br>
+              📅 <%= b.booking.showDate %> | ⏰ <%= b.booking.showTiming %><br>
+              🏟 <%= venue %>
+            </div>
+
+            <div class="order-footer">
+              <span class="status-btn">Confirmed</span>
+              <a href="/bookings/ticket/<%= b.booking._id %>" class="text-danger fw-bold" style="font-size:.8rem;">View Ticket →</a>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <% }) %>
+
+    </div>
+  <% } %>
+
+</div>
+
+<%- include('../partials/footer') %>

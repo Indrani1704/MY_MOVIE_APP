@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Assigned Movie | Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #0d0d0d; color: #fff; font-family: 'Poppins', sans-serif; display: flex; margin: 0; }
+    .main-content { margin-left: 230px; padding: 3rem; width: 100%; min-height: 100vh; background: #0d0d0d; }
+    .card-form {
+      background: linear-gradient(145deg, #1a1a1a, #111);
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem;
+      max-width: 700px;
+      box-shadow: 0 0 25px rgba(229,9,20,0.15);
+      margin: auto;
+    }
+    .btn-danger {
+      background: linear-gradient(90deg,#e50914,#ff1a1a);
+      border:none;
+      border-radius:8px;
+      font-weight:600;
+      padding:10px 0;
+    }
+    .btn-danger:hover {
+      transform:scale(1.03);
+      box-shadow:0 0 20px rgba(229,9,20,0.4);
+    }
+    .form-control, select {
+      background:#111; border:none; color:#fff;
+      border-radius:8px; margin-top:6px;
+    }
+    .form-control:focus { border:1px solid #e50914; box-shadow:0 0 6px rgba(229,9,20,0.4); }
+    .add-btn, .remove-btn {
+      font-size: 0.85rem; margin-top: 8px; color: #e50914; cursor: pointer; text-decoration: underline;
+    }
+    .remove-btn { color: #ff6666; margin-left: 10px; }
+    .show-row {
+      display: flex; gap: 10px; align-items: center; margin-bottom: 8px;
+    }
+    .show-row input {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <%- include('../partials/sidebar', { page: 'theaters' }) %>
+
+  <div class="main-content">
+    <div class="card-form">
+      <h3 class="text-danger mb-4 text-center fw-bold">✏️ Edit Assigned Movie</h3>
+
+      <form action="/theaters/<%= theater._id %>/edit/<%= assigned.movie._id %>" method="POST">
+        <!-- Theater Name -->
+        <div class="mb-3">
+          <label class="fw-semibold">🏛️ Theater</label>
+          <input type="text" class="form-control" value="<%= theater.name %>" disabled>
+        </div>
+
+        <!-- Movie -->
+        <div class="mb-3">
+          <label class="fw-semibold">🎬 Movie</label>
+          <select name="movieId" class="form-control" disabled>
+            <% movies.forEach(m => { %>
+              <option value="<%= m._id %>" <%= m._id.toString() === assigned.movie._id.toString() ? 'selected' : '' %>>
+                <%= m.name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- Shows (Dates + Timings) -->
+        <div class="mb-3">
+          <label class="fw-semibold">📅 Show Dates & Timings</label>
+          <div id="showContainer">
+            <% assigned.shows.forEach(show => { %>
+              <div class="show-row">
+                <input type="date" class="form-control date-input" value="<%= show.date %>">
+                <input type="text" class="form-control time-input" value="<%= show.timings.join(', ') %>" placeholder="e.g. 10:00 AM, 1:00 PM">
+                <span class="remove-btn">✖</span>
+              </div>
+            <% }) %>
+          </div>
+          <span class="add-btn" id="addShowBtn">➕ Add Another Date</span>
+        </div>
+
+        <button type="submit" class="btn btn-danger w-100 mt-3">💾 Update Assignment</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const addShowBtn = document.getElementById('addShowBtn');
+    const showContainer = document.getElementById('showContainer');
+
+    // ➕ Add new date + timing row
+    addShowBtn.addEventListener('click', () => {
+      const div = document.createElement('div');
+      div.classList.add('show-row');
+      div.innerHTML = `
+        <input type="date" class="form-control date-input">
+        <input type="text" class="form-control time-input" placeholder="e.g. 10:00 AM, 1:00 PM">
+        <span class="remove-btn">✖</span>
+      `;
+      showContainer.appendChild(div);
+    });
+
+    // ❌ Remove row
+    showContainer.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-btn')) {
+        e.target.parentElement.remove();
+      }
+    });
+
+    // 📦 Before submit — merge all into hidden fields
+    document.querySelector('form').addEventListener('submit', (e) => {
+      const dates = Array.from(document.querySelectorAll('.date-input')).map(i => i.value).filter(Boolean);
+      const timings = Array.from(document.querySelectorAll('.time-input')).map(i => i.value).filter(Boolean);
+
+      const hiddenDates = document.createElement('input');
+      hiddenDates.type = 'hidden';
+      hiddenDates.name = 'showDates';
+      hiddenDates.value = dates.join(',');
+
+      const hiddenTimes = document.createElement('input');
+      hiddenTimes.type = 'hidden';
+      hiddenTimes.name = 'showTimings';
+      hiddenTimes.value = timings.join(',');
+
+      e.target.appendChild(hiddenDates);
+      e.target.appendChild(hiddenTimes);
+    });
+  </script>
+
+</body>
+</html>

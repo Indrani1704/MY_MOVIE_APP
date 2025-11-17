@@ -1,0 +1,151 @@
+<%
+  // 🧩 Safe initialization (avoid redeclaring layout)
+  const seatLayout = layout || { rows: 8, cols: 14 };
+  const bookedSeatsList = Array.isArray(bookedSeats) ? bookedSeats : [];
+  const totalCols = seatLayout.cols || 14;
+  const totalRows = seatLayout.rows || 8;
+  const aisle = Math.ceil(totalCols / 2); // middle gap
+
+  // 🎭 Zones (static for now, can be pulled dynamically from DB)
+  const zones = [
+    { name: "Classic", rows: ["A","B","C"], price: 300 },
+    { name: "Prime", rows: ["D","E","F"], price: 500 },
+    { name: "Royal", rows: ["G","H"], price: 1000 }
+  ];
+%>
+
+<style>
+  .screen {
+    text-align: center;
+    background: #e50914;
+    color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 25px 0;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 6px rgba(229, 9, 20, 0.3);
+  }
+
+  .seat-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .row-label {
+    width: 25px;
+    text-align: right;
+    font-weight: 600;
+    color: #666;
+    margin-right: 8px;
+  }
+
+  .seat {
+    width: 28px;
+    height: 28px;
+    margin: 3px;
+    border-radius: 6px;
+    background: #d0d0d0;
+    cursor: pointer;
+    transition: 0.25s ease;
+    position: relative;
+  }
+
+  .seat:hover:not(.booked) {
+    transform: scale(1.1);
+    background: #b71c1c;
+  }
+
+  .seat.selected {
+    background: #b71c1c;
+    color: #fff;
+    box-shadow: 0 0 4px rgba(0,0,0,0.3);
+  }
+
+  .seat.booked {
+    background: #ffb3b3;
+    border: 1px solid #e57373;
+    cursor: not-allowed;
+    opacity: 0.9;
+  }
+
+  .seat.classic { background: #e0e0e0; }
+  .seat.prime { background: #d6d6d6; }
+  .seat.royal { background: #cfcfcf; }
+
+  .seat::after {
+    content: attr(data-id);
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .seat:hover::after { opacity: 1; }
+
+  .section-title {
+    text-align: center;
+    font-weight: 600;
+    color: #999;
+    margin: 25px 0 10px;
+  }
+
+  .legend {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 0.9rem;
+  }
+
+  .legend .box {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+    border-radius: 4px;
+  }
+</style>
+
+<!-- 🎬 Screen -->
+<div class="screen">SCREEN THIS WAY</div>
+
+<!-- 🪑 Zones -->
+<% zones.forEach(zone => { %>
+  <div class="section-title"><%= zone.name %> Zone – ₹<%= zone.price %></div>
+  <% zone.rows.forEach(row => { %>
+    <div class="seat-row">
+      <div class="row-label"><%= row %></div>
+      <% for (let c = 1; c <= totalCols; c++) {
+        const seatId = row + c;
+        const isBooked = bookedSeatsList.includes(seatId);
+      %>
+        <% if (c === aisle + 1) { %>
+          <div style="width:30px;"></div> <!-- aisle gap -->
+        <% } %>
+        <div 
+          class="seat <%= zone.name.toLowerCase() %> <%= isBooked ? 'booked' : '' %>"
+          data-id="<%= seatId %>"
+          data-price="<%= zone.price %>"
+          title="<%= isBooked ? 'Already booked' : 'Available' %>">
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+<% }) %>
+
+<!-- 🎨 Legend -->
+<div class="legend">
+  <div class="box" style="background:#cfcfcf;"></div> Royal (₹1000)
+  <div class="box" style="background:#d6d6d6;"></div> Prime (₹500)
+  <div class="box" style="background:#e0e0e0;"></div> Classic (₹300)
+  <div class="box" style="background:#ffb3b3; border:1px solid #ca0a0a;"></div> Booked
+</div>

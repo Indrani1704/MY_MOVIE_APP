@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Assign Movie | Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      display: flex;
+    }
+    .main-content {
+      margin-left: 250px;
+      padding: 3rem;
+      width: 100%;
+      background: #0d0d0d;
+      min-height: 100vh;
+    }
+    .card-form {
+      background: linear-gradient(145deg, #1a1a1a, #111);
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem;
+      max-width: 550px;
+      margin: auto;
+      box-shadow: 0 0 25px rgba(229,9,20,0.15);
+    }
+    .btn-danger {
+      background: linear-gradient(90deg,#e50914,#ff1a1a);
+      border:none;
+      border-radius:8px;
+      font-weight:600;
+      padding:10px 0;
+      transition: 0.3s;
+    }
+    .btn-danger:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 20px rgba(229,9,20,0.4);
+    }
+  </style>
+</head>
+
+<body>
+  <%- include('../partials/sidebar', { page: 'theaters' }) %>
+
+  <div class="main-content">
+    <div class="card-form">
+      <h3 class="text-danger mb-4 text-center fw-bold">🎬 Assign Movie to Theater</h3>
+
+      <form action="/theaters/assign" method="POST">
+
+        <!-- 🎭 Select Theater -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">🏛️ Theater</label>
+          <select name="theaterId" class="form-control bg-dark text-light border-0" required>
+            <% theaters.forEach(t => { %>
+              <option value="<%= t._id %>"><%= t.name %> - <%= t.location %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- 🎬 Select Movie -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">🎞️ Movie</label>
+          <select name="movieId" class="form-control bg-dark text-light border-0" required>
+            <% movies.forEach(m => { %>
+              <option value="<%= m._id %>"><%= m.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">🖥️ Screen Number</label>
+          <input name="screen" class="form-control bg-dark text-light border-0" placeholder="e.g. 1" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">📅 Show Dates (comma separated)</label>
+          <input name="showDates" class="form-control bg-dark text-light border-0" placeholder="2025-11-14, 2025-11-15" required>
+          <small class="text-secondary">Use YYYY-MM-DD format</small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">⏰ Show Timings (comma separated)</label>
+          <input name="showTimings" class="form-control bg-dark text-light border-0" placeholder="1:00 PM, 4:30 PM, 9:00 PM" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">🎟️ Available Seats</label>
+          <input name="availableSeats" class="form-control bg-dark text-light border-0" placeholder="e.g. 120" value="120" required>
+        </div>
+
+        <button type="submit" class="btn btn-danger w-100">Assign Movie 🎞️</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<%- include('../../partials/header') %>
+
+<style>
+  body {
+    background-color: #f5f7fa;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Sidebar Filter Sections */
+  .filter-section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+  }
+
+  .filter-option button {
+    margin: 4px;
+    border: 1px solid #e50914;
+    color: #e50914;
+    background: #fff;
+    border-radius: 20px;
+    padding: 5px 15px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+  }
+
+  .filter-option button.active,
+  .filter-option button:hover {
+    background: #e50914;
+    color: #fff;
+  }
+
+  /* Movie Cards */
+  .movie-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    height: 490px;
+  }
+
+  .movie-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .movie-poster {
+    width: 100%;
+    height: 300px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #000;
+  }
+
+  .movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .movie-title {
+    font-weight: 600;
+    margin-top: 10px;
+    text-align: center;
+    font-size: 1rem;
+    color: #333;
+    min-height: 45px;
+  }
+
+  .movie-info {
+    text-align: center;
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    margin: 2px;
+    border-radius: 12px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+
+  .badge-language {
+    background: #f1f1f1;
+    color: #444;
+    cursor: default;
+  }
+
+  .badge-rating {
+    background: #ffe066;
+    color: #000;
+    cursor: default;
+  }
+
+  .badge-genre {
+    background: #e50914;
+    color: #fff;
+    transition: all 0.3s ease;
+  }
+
+  .badge-genre:hover {
+    background: #b0060f;
+  }
+
+  .movie-card .btn {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  .section-heading {
+    font-weight: 700;
+    color: #e50914;
+  }
+
+  @media (max-width: 768px) {
+    .movie-poster {
+      height: 250px;
+    }
+    .movie-card {
+      height: 420px;
+    }
+  }
+</style>
+
+<div class="container-fluid mt-5 pt-4">
+  <div class="row">
+
+    <!-- 🎛️ Sidebar Filters -->
+    <div class="col-md-3 mb-4">
+
+      <!-- 🔍 Search Box -->
+      <div class="filter-section mb-4">
+        <h6 class="fw-semibold mb-2">Search Movie</h6>
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="form-control" 
+          placeholder="Search by movie name or theater..."
+        />
+      </div>
+
+      <!-- Languages -->
+      <div class="filter-section mb-4">
+        <span class="fw-semibold d-block mb-2">Languages</span>
+        <div class="filter-option">
+          <% ['Hindi','Bengali','Telugu','Tamil','Assamese','English','Japanese','Kannada','Malayalam'].forEach(lang => { %>
+            <button class="ajax-filter" data-type="language" data-value="<%= lang %>"><%= lang %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Genres -->
+      <div class="filter-section mb-4">
+        <span class="fw-semibold d-block mb-2">Genres</span>
+        <div class="filter-option">
+          <% ['Action','Drama','Comedy','Thriller','Romance','Horror','Adventure','Animation'].forEach(g => { %>
+            <button class="ajax-filter" data-type="genre" data-value="<%= g %>"><%= g %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      
+
+      <!-- Browse by Cinemas -->
+      <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#theaterModal">
+        Browse by Venues
+      </button>
+    </div>
+
+    <!-- 🎬 Movies Grid -->
+    <div class="col-md-9">
+      <h4 class="section-heading mb-4">Movies in <%= city %></h4>
+      <div id="moviesGrid" class="row">
+        <% if (!movies.length) { %>
+          <p class="text-muted">No movies found for this filter.</p>
+        <% } else { %>
+          <% movies.forEach(movie => { %>
+            <div class="col-md-3 mb-4">
+              <div class="movie-card">
+                <div class="movie-poster">
+                  <img src="<%= movie.poster || '/img/default-movie.jpg' %>" alt="<%= movie.name %>">
+                </div>
+
+                <div class="movie-title"><%= movie.name %></div>
+
+                <div class="movie-info">
+                  <span class="badge badge-language"><%= movie.language || 'Unknown' %></span>
+                  <% if (movie.rating) { %>
+                    <span class="badge badge-rating">⭐ <%= movie.rating %></span>
+                  <% } %>
+                  <% 
+                    if (movie.genre) {
+                      const genres = Array.isArray(movie.genre)
+                        ? movie.genre
+                        : movie.genre.split(',').map(g => g.trim());
+                      genres.forEach(g => { 
+                  %>
+                    <span class="badge badge-genre ajax-genre" data-value="<%= g %>"><%= g %></span>
+                  <% 
+                      });
+                    } 
+                  %>
+                </div>
+
+                <a href="/bookings/movies/<%= movie._id %>" class="btn btn-danger btn-sm mt-2">Book 🎟️</a>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🎦 Cinema Modal -->
+<div class="modal fade" id="theaterModal" tabindex="-1" aria-labelledby="theaterModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select a Cinema Hall</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <% theaters.forEach(theater => { %>
+          <button class="btn btn-outline-danger w-100 mb-2 theater-btn" data-id="<%= theater._id %>">
+            🎥 <%= theater.name %> - <%= theater.location %>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filters = document.querySelectorAll('.ajax-filter');
+  const theaterBtns = document.querySelectorAll('.theater-btn');
+  const moviesGrid = document.getElementById('moviesGrid');
+  const searchInput = document.getElementById('searchInput');
+
+  const updateMovies = async (params) => {
+    const query = new URLSearchParams(params).toString();
+    const res = await fetch(`/user/movies?${query}`, { headers: { Accept: 'application/json' } });
+    const data = await res.json();
+
+    moviesGrid.innerHTML = "";
+    if (!data.movies.length) {
+      moviesGrid.innerHTML = "<p class='text-muted'>No movies found for this filter.</p>";
+      return;
+    }
+
+    data.movies.forEach(movie => {
+      const genres = Array.isArray(movie.genre)
+        ? movie.genre
+        : (movie.genre ? movie.genre.split(',').map(g => g.trim()) : []);
+
+      const card = document.createElement('div');
+      card.className = "col-md-3 mb-4";
+      card.innerHTML = `
+        <div class="movie-card">
+          <div class="movie-poster">
+            <img src="${movie.poster || '/img/default-movie.jpg'}" alt="${movie.name}">
+          </div>
+          <div class="movie-title">${movie.name}</div>
+          <div class="movie-info">
+            <span class="badge badge-language">${movie.language || 'Unknown'}</span>
+            ${movie.rating ? `<span class="badge badge-rating">⭐ ${movie.rating}</span>` : ""}
+            ${genres.map(g => `<span class="badge badge-genre ajax-genre" data-value="${g}">${g}</span>`).join('')}
+          </div>
+          <a href="/bookings/movies/${movie._id}" class="btn btn-danger btn-sm mt-2">Book 🎟️</a>
+        </div>`;
+      moviesGrid.appendChild(card);
+    });
+
+    attachGenreFilter();
+  };
+
+  // Sidebar filter buttons
+  filters.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.type;
+      const value = btn.dataset.value;
+      updateMovies({ [type]: value });
+      filters.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Theater modal buttons
+  theaterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      updateMovies({ theater: id });
+      const modal = bootstrap.Modal.getInstance(document.getElementById('theaterModal'));
+      modal.hide();
+    });
+  });
+
+  // Genre badges inside cards
+  const attachGenreFilter = () => {
+    const genreBadges = document.querySelectorAll('.ajax-genre');
+    genreBadges.forEach(badge => {
+      badge.addEventListener('click', () => {
+        const value = badge.dataset.value;
+        updateMovies({ genre: value });
+        filters.forEach(b => b.classList.remove('active'));
+      });
+    });
+  };
+
+  // 🔍 Search event
+  searchInput.addEventListener('keyup', () => {
+    const search = searchInput.value.trim();
+    updateMovies({ search });
+  });
+
+  attachGenreFilter();
+});
+</script>
+
+<%- include('../../partials/footer') %>

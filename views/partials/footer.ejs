@@ -1,0 +1,110 @@
+  <!-- ======================
+     🎬 Bingezy Footer
+====================== -->
+<style>
+  /* ===========================
+     🎬 FOOTER STYLES
+  =========================== */
+  .footer-section {
+    background-color: #f9f9f9;
+    border-top: 1px solid #eee;
+    color: #333;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .footer-section h6 {
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+  }
+
+  .footer-links a {
+    display: block;
+    color: #666;
+    text-decoration: none;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    transition: color 0.3s ease;
+  }
+
+  .footer-links a:hover {
+    color: #e50914;
+    text-decoration: none;
+  }
+
+  .footer-bottom {
+    background-color: #fff;
+    border-top: 1px solid #e5e5e5;
+  }
+
+  .footer-section .bi {
+    transition: transform 0.3s ease;
+  }
+
+  .footer-section .bi:hover {
+    transform: scale(1.2);
+  }
+
+  @media (max-width: 768px) {
+    .footer-section h4 {
+      font-size: 1.2rem;
+    }
+  }
+</style>
+
+<footer class="footer-section mt-5">
+  <div class="container py-5">
+    <div class="row gy-4">
+      <!-- About -->
+      <div class="col-md-4">
+        <div class="d-flex align-items-center mb-3">
+          <img src="/img/bingezy.2.png" alt="Bingezy Logo" height="45">
+          <h4 class="ms-2 fw-bold text-danger mb-0">Bingezy <span style="font-size:1.4rem;"></span></h4>
+        </div>
+        <p class="text-muted small">
+          Bingezy is your ultimate destination to book movies, concerts, plays, and sports events.
+          Discover entertainment around you — fast, fun, and effortless.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-md-2">
+        <h6 class="fw-bold text-uppercase text-dark mb-3">Explore</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="/user/movies">Movies</a></li>
+          <li><a href="/user/events">Events</a></li>
+          <li><a href="/user/plays">Plays</a></li>
+          <li><a href="/user/sports">Sports</a></li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div class="col-md-3">
+        <h6 class="fw-bold text-uppercase text-dark mb-3">Support</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="/info/faq">Help & FAQs</a></li>
+          <li><a href="/support">Support & Contact Us</a></li>
+          <li><a href="/info/privacy">Privacy Policy</a></li>
+          <li><a href="/info/terms">Terms & Conditions</a></li>
+        </ul>
+      </div>
+
+      <!-- Social -->
+      <div class="col-md-3">
+        <h6 class="fw-bold text-uppercase text-dark mb-3">Follow Us</h6>
+        <div class="d-flex gap-3 fs-5">
+          <a href="#" class="text-danger"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="text-danger"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="text-danger"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-danger"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="footer-bottom text-center py-3">
+    <p class="mb-0 small text-muted">
+      © <%= new Date().getFullYear() %> Bingezy  — All Rights Reserved | "Book.Binge.Repeat.🎬”
+    </p>
+  </div>
+</footer>

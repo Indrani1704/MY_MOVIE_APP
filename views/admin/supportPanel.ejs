@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Support Dashboard (Admin)</title>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background:#0d0d0d; color:#fff; font-family:Poppins, sans-serif; }
+    .main { padding:30px; margin-left:230px; }
+
+    .chat-card {
+      display:flex;
+      align-items:center;
+      padding:15px;
+      background:#111;
+      border-radius:12px;
+      margin-bottom:12px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .chat-card:hover {
+      background:#1a1a1a;
+    }
+
+    .avatar {
+      width:55px;
+      height:55px;
+      border-radius:50%;
+      background:#e50914;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:22px;
+      font-weight:600;
+      margin-right:15px;
+    }
+
+    .meta small { color:#ffffff; }
+
+    .open-btn {
+      background:#e50914;
+      border:none;
+      color:#fff;
+      padding:6px 12px;
+      border-radius:8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <%- include('../partials/sidebar', { page: 'support' }) %>
+
+  <div class="main">
+
+    <h3 class="text-danger mb-4">📞 Support Dashboard</h3>
+
+    <div id="activeRooms">
+
+      <% if (rooms && rooms.length) { rooms.forEach(r => { %>
+      
+        <div class="chat-card">
+          
+          <div class="avatar">
+            <%= r.name ? r.name.charAt(0).toUpperCase() : "U" %>
+          </div>
+
+          <div class="flex-grow-1">
+            <strong style="font-size:1.1rem;"><%= r.name %></strong><br>
+            <small><%= r.email %></small><br>
+            <small class="text-muted"><%= new Date(r.lastSeen).toLocaleString() %></small>
+          </div>
+
+          <div>
+            <a class="open-btn" href="/admin/support/room/<%= r.roomId %>">Open</a>
+          </div>
+
+        </div>
+
+      <% }) } else { %>
+
+        <p class="text-secondary">No active chat rooms yet</p>
+
+      <% } %>
+
+    </div>
+
+  </div>
+
+  <script>
+    const socket = io();
+
+    socket.emit("joinRoom", {
+      roomId: "admin",
+      isAdmin: true,
+      name: "Admin"
+    });
+
+    socket.on("activeRooms", (rooms) => {
+      const container = document.getElementById("activeRooms");
+      container.innerHTML = "";
+
+      rooms.forEach(r => {
+        container.innerHTML += `
+          <div class="chat-card">
+            <div class="avatar">${r.name.charAt(0)}</div>
+
+            <div class="flex-grow-1">
+              <strong style="font-size:1.1rem;">${r.name}</strong><br>
+              <small>${r.email}</small><br>
+              <small class="text-muted">${new Date(r.lastSeen).toLocaleString()}</small>
+            </div>
+
+            <div>
+              <a class="open-btn" href="/admin/support/room/${r.roomId}">Open</a>
+            </div>
+          </div>
+        `;
+      });
+
+      if (!rooms.length) {
+        container.innerHTML = `<p class="text-secondary">No active rooms yet</p>`;
+      }
+    });
+  </script>
+
+</body>
+</html>

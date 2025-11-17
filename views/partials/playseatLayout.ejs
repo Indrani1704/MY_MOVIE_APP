@@ -1,0 +1,80 @@
+<style>
+  .seat-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .seat-label {
+    font-weight: 600;
+    color: #444;
+    width: 25px;
+    text-align: right;
+    margin-right: 6px;
+  }
+  .seat {
+    width: 26px;
+    height: 26px;
+    margin: 3px;
+    border-radius: 50%;
+    background: #d0d0d0;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+  .seat.selected {
+    background: #f28b82;
+    transform: scale(1.08);
+  }
+  .seat.booked {
+    background: #bcbcbc;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+  .seat:hover:not(.booked):not(.selected) {
+    background: #ffcc80;
+  }
+  .screen {
+    text-align: center;
+    background: #e50914;
+    color: #fff;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    width: 60%;
+    margin: 25px auto 30px;
+  }
+  .section-title {
+    text-align: center;
+    color: #e50914;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+</style>
+
+<div class="screen">Stage This Way 🎭</div>
+
+<% if (!layout) { %>
+  <p class="text-danger text-center">No seat layout found for this auditorium.</p>
+<% } else { %>
+  <% layout.classes.forEach(section => { %>
+    <div class="section">
+      <h6 class="section-title"><%= section.name %> — ₹<%= section.price %></h6>
+      <% section.rows.forEach(row => { %>
+        <div class="seat-row">
+          <div class="seat-label"><%= row %></div>
+          <% for (let i = 1; i <= layout.cols; i++) { 
+              const seatId = `${row}${i}`;
+              const isBooked = bookedSeats.includes(seatId);
+          %>
+            <div 
+              class="seat <%= isBooked ? 'booked' : '' %>" 
+              data-id="<%= seatId %>" 
+              data-price="<%= section.price %>">
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% }) %>
+<% } %>

@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+
+<style>
+  body{ background:#f8f8f8; font-family:'Poppins',sans-serif; }
+
+  .terms-wrapper {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 40px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    animation: slideIn 0.7s ease;
+  }
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #e50914;
+    margin-bottom: 20px;
+  }
+
+  h4 {
+    margin-top: 25px;
+    font-weight: 600;
+    color: #222;
+    font-size: 1.2rem;
+  }
+
+  p {
+    color: #555;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(25px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+</style>
+
+<div class="terms-wrapper">
+  <h2>Terms & Conditions</h2>
+
+  <p>Welcome to BingEzy. By using our platform, you agree to the following terms and responsibilities.</p>
+
+  <h4>1. Ticket Booking Policy</h4>
+  <p>Once booked, tickets cannot be modified unless the organizer allows changes or refunds.</p>
+
+  <h4>2. Refunds & Cancellations</h4>
+  <p>Refund eligibility is based on organizer rules. BingEzy will refund only when approved by the organizer.</p>
+
+  <h4>3. Secure Payments</h4>
+  <p>All payments are processed via Razorpay with full encryption. We do not store your card details.</p>
+
+  <h4>4. User Responsibilities</h4>
+  <p>You must ensure correct booking details and follow venue rules at all times.</p>
+
+  <h4>5. Platform Changes</h4>
+  <p>We may update these terms without prior notice. Continued usage means acceptance.</p>
+</div>
+
+<%- include('../partials/footer') %>

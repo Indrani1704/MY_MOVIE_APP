@@ -1,0 +1,285 @@
+<%- include('../../partials/header') %>
+
+<style>
+  body {
+    background-color: #f9fafc;
+    font-family: 'Poppins', sans-serif;
+    color: #333;
+  }
+
+  .section-heading {
+    font-weight: 700;
+    color: #e50914;
+    margin-bottom: 20px;
+  }
+
+  .filter-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+  }
+
+  .filter-option button {
+    margin: 4px;
+    border: 1px solid #e50914;
+    color: #e50914;
+    background: #fff;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+  }
+
+  .filter-option button.active,
+  .filter-option button:hover {
+    background: #e50914;
+    color: #fff;
+  }
+
+  .sport-card {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .sport-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .sport-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-bottom: 1px solid #eee;
+  }
+
+  .sport-card-body {
+    padding: 14px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .sport-card-title {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: #111;
+  }
+
+  .sport-meta {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 3px;
+  }
+
+  .sport-meta i {
+    color: #e50914;
+    margin-right: 4px;
+  }
+
+  .btn-book {
+    border-radius: 20px;
+    font-size: 0.85rem;
+    background-color: #e50914;
+    color: #fff;
+    border: none;
+    width: 100%;
+    transition: 0.3s;
+  }
+
+  .btn-book:hover {
+    background-color: #ff2e2e;
+  }
+
+  .modal-content {
+    background: #fff;
+    color: #333;
+  }
+
+  .modal-header {
+    border-bottom: 1px solid #ddd;
+  }
+
+  .stadium-count {
+    color: #777;
+    font-size: 0.85rem;
+  }
+
+  .btn-outline-danger {
+    border-color: #e50914;
+    color: #e50914;
+  }
+
+  .btn-outline-danger:hover {
+    background: #e50914;
+    color: #fff;
+  }
+
+ 
+</style>
+
+<div class="container-fluid mt-5 pt-4">
+  <div class="row">
+    <!-- Sidebar Filters -->
+    <div class="col-md-3 mb-4">
+      <div class="filter-section mb-4">
+        <h6 class="fw-semibold mb-2">Search Sport</h6>
+        <input type="text" id="searchInput" class="form-control" placeholder="Search by title, stadium, or city..." />
+      </div>
+
+      <div class="filter-section mb-4">
+        <h6>Date</h6>
+        <div class="filter-option">
+          <% ['Today', 'Tomorrow'].forEach(d => { %>
+            <button class="ajax-filter <%= date === d ? 'active' : '' %>" data-type="date" data-value="<%= d %>"><%= d %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="filter-section mb-4">
+        <h6>Sport Type</h6>
+        <div class="filter-option">
+          <% ['Cricket', 'Football', 'Kabaddi', 'Tennis', 'Hockey', 'Badminton'].forEach(t => { %>
+            <button class="ajax-filter <%= sportType === t ? 'active' : '' %>" data-type="sportType" data-value="<%= t %>"><%= t %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="filter-section mb-4">
+        <h6>City</h6>
+        <div class="filter-option">
+          <% ['Kolkata', 'Delhi', 'Mumbai', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune', 'Ahmedabad'].forEach(c => { %>
+            <button class="ajax-filter <%= city === c ? 'active' : '' %>" data-type="city" data-value="<%= c %>"><%= c %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <button class="btn btn-outline-danger w-100 mb-3" data-bs-toggle="modal" data-bs-target="#stadiumModal">
+        Browse by Stadium
+      </button>
+
+    </div>
+
+    <!-- Sports Cards -->
+    <div class="col-md-9">
+      <h4 class="section-heading">Sports Events</h4>
+      <div id="sportsGrid" class="row">
+        <% if (sports && sports.length) { %>
+          <% sports.forEach(sport => { %>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4 d-flex">
+              <div class="sport-card w-100">
+                <img src="<%= sport.poster || '/img/default-sport.jpg' %>" alt="<%= sport.title %>">
+                <div class="sport-card-body">
+                  <div>
+                    <div class="sport-card-title"><%= sport.title %></div>
+                    <p class="sport-meta"><i class="fa fa-map-marker-alt"></i> <%= sport.venue %>, <%= sport.location %></p>
+                    <p class="sport-meta"><i class="fa fa-calendar"></i> <%= new Date(sport.date).toDateString() %></p>
+                    <p class="sport-meta"><i class="fa fa-clock"></i> <%= sport.time %></p>
+                  </div>
+                  <a href="/bookings/sports/<%= sport._id %>" class="btn btn-book mt-3">Book 🎟️</a>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p class="text-center text-muted">No sports available.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stadium Modal -->
+<div class="modal fade" id="stadiumModal" tabindex="-1" aria-labelledby="stadiumModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select a Stadium</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <% if (stadiums && stadiums.length) { %>
+          <% stadiums.forEach(s => { %>
+            <button class="btn btn-outline-danger w-100 mb-2 stadium-btn" data-id="<%= s.name %>">
+              🏟️ <%= s.name %> <span class="stadium-count">(<%= s.location %>)</span>
+            </button>
+          <% }) %>
+        <% } else { %>
+          <p class="text-muted text-center">No stadiums found.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filters = document.querySelectorAll('.ajax-filter');
+  const searchInput = document.getElementById('searchInput');
+  const sportsGrid = document.getElementById('sportsGrid');
+  const stadiumBtns = document.querySelectorAll('.stadium-btn');
+ 
+
+  async function updateSports(params = {}) {
+    const res = await fetch(`/user/sports?${new URLSearchParams(params)}`, { headers: { Accept: 'application/json' } });
+    const data = await res.json();
+
+    sportsGrid.innerHTML = "";
+    if (!data.sports?.length) {
+      sportsGrid.innerHTML = "<p class='text-center text-muted'>No sports found.</p>";
+      return;
+    }
+
+    data.sports.forEach(sport => {
+      const card = document.createElement('div');
+      card.className = "col-lg-3 col-md-4 col-sm-6 mb-4 d-flex";
+      card.innerHTML = `
+        <div class="sport-card w-100">
+          <img src="${sport.poster || '/img/default-sport.jpg'}" alt="${sport.title}">
+          <div class="sport-card-body">
+            <div>
+              <div class="sport-card-title">${sport.title}</div>
+              <p class="sport-meta"><i class="fa fa-map-marker-alt"></i> ${sport.venue}, ${sport.location}</p>
+              <p class="sport-meta"><i class="fa fa-calendar"></i> ${new Date(sport.date).toDateString()}</p>
+              <p class="sport-meta"><i class="fa fa-clock"></i> ${sport.time}</p>
+            </div>
+            <a href="/bookings/sports/${sport._id}" class="btn btn-book mt-3">Book 🎟️</a>
+          </div>
+        </div>`;
+      sportsGrid.appendChild(card);
+    });
+  }
+
+  filters.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.type;
+      const value = btn.dataset.value;
+      updateSports({ [type]: value });
+      filters.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  searchInput.addEventListener('keyup', e => updateSports({ search: e.target.value }));
+
+  stadiumBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      updateSports({ stadium: btn.dataset.id });
+      bootstrap.Modal.getInstance(document.getElementById('stadiumModal')).hide();
+    });
+  });
+
+ 
+});
+</script>
+
+<%- include('../../partials/footer') %>

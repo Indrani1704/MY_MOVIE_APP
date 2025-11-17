@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin | Sports</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color:#0d0d0d; color:#fff; font-family:'Poppins',sans-serif; }
+    .main-content { margin-left:250px; padding:40px; }
+    .admin-header { background:linear-gradient(90deg,#1a1a1a 0%,#0d0d0d 100%); border-bottom:1px solid #222; padding:18px 35px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 8px rgba(229,9,20,0.15); }
+    .admin-header h3 { color:#e50914; font-weight:700; margin:0; text-transform:uppercase; }
+    .btn-danger { background:linear-gradient(90deg,#e50914,#ff1a1a); border:none; border-radius:8px; padding:8px 20px; font-weight:600; }
+    .card { background:linear-gradient(145deg,#141414,#0e0e0e); border:1px solid #2a2a2a; border-radius:14px; overflow:hidden; transition:.3s; }
+    .card:hover { transform:translateY(-6px); box-shadow:0 0 25px rgba(229,9,20,0.35); border-color:#e50914; }
+    .card-img-top { height:230px; object-fit:cover; border-bottom:2px solid #e50914; }
+    .card-body { padding:1rem; }
+    .card h5 { color:#fff; font-weight:700; }
+    .event-location { color:#ff4d4d; }
+    .event-date, .event-time { color:#fff; }
+  </style>
+</head>
+<body>
+  <%- include('../partials/sidebar', { page: 'sports' }) %>
+
+  <div class="admin-header">
+    <h3>🏅 Sports</h3>
+    <a href="/sports/add" class="btn btn-danger">➕ Add Sport</a>
+  </div>
+
+  <div class="main-content">
+    <form class="d-flex mb-4" method="GET" action="/sports">
+      <input type="text" name="search" class="form-control me-2" placeholder="Search sports..." value="<%= search || '' %>">
+      <input type="date" name="date" class="form-control me-2" value="<%= date || '' %>">
+      <button class="btn btn-outline-danger">Search</button>
+    </form>
+
+    <div class="row">
+      <% sports.forEach(sport => { %>
+        <div class="col-md-3 mb-4">
+          <div class="card">
+            <img src="<%= sport.poster || '/img/default-poster.jpg' %>" class="card-img-top" alt="Poster">
+            <div class="card-body">
+              <h5><%= sport.title %></h5>
+              <p class="event-location">⚽ <%= sport.sportType %></p>
+             <% if (sport.teams && sport.teams.length > 0) { %>
+  <p>👥 <%= sport.teams.join(' vs ') %></p>
+<% } %>
+
+              <p class="event-location">📍 <%= sport.venue %>, <%= sport.location %></p>
+              <p class="event-date">📅 <%= new Date(sport.date).toDateString() %></p>
+              <p class="event-time">⏰ <%= sport.time %></p>
+              <div class="d-flex justify-content-between mt-3">
+                <a href="/sports/edit/<%= sport._id %>" class="btn btn-sm btn-outline-light">Edit</a>
+                <a href="/sports/delete/<%= sport._id %>" class="btn btn-sm btn-danger">Delete</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</body>
+</html>
