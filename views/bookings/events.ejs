@@ -3,57 +3,139 @@
 
 <style>
   body { background:#fff; font-family:'Poppins',sans-serif; }
-  .event-container { max-width:1000px; margin:50px auto; background:#fff; border-radius:12px;
-    box-shadow:0 3px 10px rgba(0,0,0,.1); overflow:hidden; }
-  .event-header { display:flex; flex-wrap:wrap; border-bottom:1px solid #eee; }
-  .poster img { width:100%; height:100%; object-fit:cover; max-height:420px; }
-  .event-info { flex:1; padding:2rem; }
-  .event-info h2 { color:#e50914; font-weight:700; }
-  .event-info p { color:#444; margin-bottom:8px; }
 
-  /* === STAGE & SEATS === */
+  .event-container { 
+    max-width:1000px; 
+    margin:40px auto; 
+    background:#fff; 
+    border-radius:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.1); 
+    overflow:hidden;
+  }
+
+  /* EVENT HEADER FLEX */
+  .event-header { 
+    display:flex; 
+    flex-wrap:wrap; 
+    border-bottom:1px solid #eee; 
+  }
+
+  /* POSTER FIX */
+  .poster { width:100%; }
+  .poster img { 
+    width:100%; 
+    height:auto; 
+    object-fit:cover; 
+    max-height:420px;
+    border-radius:12px 12px 0 0;
+  }
+
+  /* INFO SECTION */
+  .event-info { 
+    flex:1; 
+    padding:1.7rem; 
+  }
+
+  .event-info h2 { 
+    color:#e50914; 
+    font-weight:700; 
+    font-size:1.8rem; 
+  }
+
+  .event-info p { 
+    color:#444; 
+    margin-bottom:8px; 
+    font-size:1rem;
+  }
+
+  /* BOOK BUTTON */
+  .btn-danger { 
+    background:#c62828; 
+    border:none; 
+    padding:12px; 
+    width:100%;
+    border-radius:8px; 
+    font-weight:600; 
+    margin-top:20px;
+  }
+
+  /* SEATS (unchanged) */
   .stage-area { text-align:center; margin:20px 0; }
   .main-stage {
-    width: 400px; height: 40px;
-    margin: 0 auto;
-    background: #c62828; color:#fff;
-    border-radius: 5px 5px 0 0;
+    width:400px; height:40px; margin:0 auto;
+    background:#c62828; color:#fff; border-radius:5px 5px 0 0;
     font-weight:600; line-height:40px;
   }
-  .stage-extension {
-    width: 80px; height: 180px;
-    background: #c62828;
-    margin: 0 auto;
-    border-radius: 0 0 5px 5px;
-  }
+  .stage-extension { width:80px; height:180px; margin:0 auto; background:#c62828; border-radius:0 0 5px 5px; }
 
   .zone-title { text-align:center; font-weight:600; margin:20px 0 10px; color:#444; }
-
-  .seat-grid {
-    display:flex; justify-content:center; flex-wrap:wrap; gap:6px;
-    margin-bottom:20px;
-  }
+  .seat-grid { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
 
   .seat {
-    width:26px; height:26px;
-    border-radius:5px;
-    background:#d0d0d0; /* all seats same initially */
-    cursor:pointer; transition:0.2s;
+    width:26px; height:26px; border-radius:5px;
+    background:#d0d0d0; cursor:pointer; transition:0.2s;
     border:2px solid transparent;
   }
   .seat:hover { transform:scale(1.1); }
-  .seat.selected { background:#b71c1c; border:2px solid #000; }
-  .seat.booked {
-    background:#fff !important;
-    border:2px solid #e50914 !important;
-    cursor:not-allowed;
-    opacity:0.8;
-  }
+  .seat.selected { background:#b71c1c; border-color:#000; }
+  .seat.booked { background:#fff!important; border-color:#e50914!important; cursor:not-allowed; opacity:.8; }
 
   .legend { text-align:center; margin-top:20px; }
-  .legend .box { display:inline-block; width:20px; height:20px; margin-right:5px; border-radius:4px; }
-  .btn-danger { background:#c62828; border:none; width:100%; padding:12px; border-radius:10px; font-weight:600; }
-  .total-info { text-align:center; font-weight:600; margin-top:15px; color:#333; }
+  .legend .box { width:20px; height:20px; display:inline-block; margin-right:5px; border-radius:4px; }
+
+  /* =============================
+        MOBILE RESPONSIVE FIXES
+     ============================= */
+
+  @media (max-width:768px){
+    .event-container { margin:20px 10px; }
+
+    .poster img {
+      max-height:300px;
+      border-radius:12px 12px 0 0;
+    }
+
+    .event-info {
+      padding:1.2rem;
+    }
+
+    .event-info h2 {
+      font-size:1.5rem;
+    }
+
+    .event-info p {
+      font-size:0.95rem;
+    }
+
+    .btn-danger {
+      padding:10px; 
+      font-size:0.95rem;
+    }
+  }
+
+  @media (max-width:480px){
+
+    .poster img {
+      max-height:220px;
+    }
+
+    .event-info {
+      padding:1rem;
+    }
+
+    .event-info h2 {
+      font-size:1.25rem;
+    }
+
+    .event-info p {
+      font-size:0.9rem;
+    }
+
+    .btn-danger {
+      font-size:0.9rem;
+      padding:10px;
+    }
+  }
 </style>
 
 <div class="event-container">

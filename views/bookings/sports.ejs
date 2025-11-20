@@ -3,6 +3,7 @@
 
 <style>
   body { background:#fff; font-family:'Poppins',sans-serif; }
+
   .sport-container { 
     max-width:900px; 
     margin:40px auto; 
@@ -11,96 +12,114 @@
     box-shadow:0 3px 10px rgba(0,0,0,.1); 
     overflow:hidden;
   }
+
   .sport-header { display:flex; flex-wrap:wrap; border-bottom:1px solid #eee; }
-  .poster img { width:100%; height:100%; object-fit:cover; max-height:380px; }
+  .poster img { width:100%; height:auto; object-fit:cover; max-height:380px; }
   .sport-info { flex:1; padding:1.8rem; }
   .sport-info h2 { color:#2e7d32; font-weight:700; }
   .sport-info p { color:#444; margin-bottom:8px; }
 
-  /* === OVAL STADIUM === */
+  /* Responsive stadium wrapper */
+  .stadium-scale-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+  }
+
   .stadium {
     position: relative;
     width: 520px;
     height: 400px;
-    margin: 40px auto;
     background: radial-gradient(ellipse at center, #a5d6a7 0%, #388e3c 70%);
     border-radius: 50% / 35%;
     border: 5px solid #2e7d32;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+    transform-origin: top center;
   }
 
   .field {
-    position: absolute;
-    width: 180px;
-    height: 130px;
-    border-radius: 50% / 40%;
-    background: #1b5e20;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 1.1rem;
-    box-shadow: 0 0 15px rgba(0,0,0,0.3);
-    z-index: 10;
+    position:absolute;
+    width:180px;
+    height:130px;
+    border-radius:50% / 40%;
+    background:#1b5e20;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+    font-size:1.1rem;
+    left:50%;
+    top:50%;
+    transform:translate(-50%, -50%);
+    z-index:10;
   }
 
-  /* 🪑 Seat Rings */
-  .seat-ring {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    pointer-events: none; /* prevents overlap blocking */
-  }
+  .seat-ring { position:absolute; width:100%; height:100%; border-radius:50%; pointer-events:none; }
 
-  /* 🎟️ Seats */
   .seat {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #c8e6c9;
-    border: 2px solid transparent;
-    transition: 0.2s;
-    cursor: pointer;
-    pointer-events: all; /* enables clicks */
+    position:absolute;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:#c8e6c9;
+    border:2px solid transparent;
+    cursor:pointer;
+    pointer-events:all;
+    transition:0.2s;
+    transform: translate(-50%, -50%); /* ⭐ FIX: centers seats */
   }
 
-  .seat:hover { transform: scale(1.2); }
-  .seat.selected { background: #2e7d32; border: 2px solid #000; z-index: 15; }
+  .seat:hover { transform: translate(-50%, -50%) scale(1.2); }
+  .seat.selected { background:#2e7d32; border:2px solid #000; z-index:20; }
   .seat.booked {
-    background: #fff !important;
-    border: 2px solid #e50914 !important;
-    cursor: not-allowed;
-    opacity: 0.8;
+    background:#fff !important;
+    border:2px solid #e50914 !important;
+    cursor:not-allowed;
+    opacity:0.8;
   }
 
   .zone-label {
-    position: absolute;
-    color: #1b5e20;
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-transform: uppercase;
+    position:absolute;
+    color:#1b5e20;
+    font-weight:700;
+    font-size:0.9rem;
+    left:50%;
+    transform:translateX(-50%);
   }
 
   .legend { text-align:center; margin-top:15px; }
-  .legend .box { display:inline-block; width:18px; height:18px; margin-right:5px; border-radius:50%; }
-  .btn-danger { background:#2e7d32; border:none; width:100%; padding:12px; border-radius:10px; font-weight:600; }
+  .legend .box { width:18px;height:18px;display:inline-block;margin-right:5px;border-radius:50%; }
+
+  .btn-danger {
+    background:#2e7d32;
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+  }
+
   .total-info { text-align:center; font-weight:600; margin-top:10px; color:#333; }
 
-  @media(max-width: 600px){
-    .stadium { width: 340px; height: 260px; }
-    .seat { width: 14px; height: 14px; }
-    .field { width: 120px; height: 90px; font-size: 0.9rem; }
+  /* Mobile scaling */
+  @media(max-width: 768px){
+    .stadium { transform: scale(0.75); }
+    .stadium-scale-wrapper { height: 330px; }
+  }
+
+  @media(max-width: 480px){
+    .stadium { transform: scale(0.55); }
+    .stadium-scale-wrapper { height: 240px; }
   }
 </style>
 
+
 <div class="sport-container">
-  <!-- 🏟️ SPORT HEADER -->
+
+  <!-- HEADER -->
   <div class="sport-header">
     <div class="poster col-md-5 p-0">
       <img src="<%= sport.poster || '/img/default-sport.jpg' %>" alt="<%= sport.name %>">
@@ -114,58 +133,72 @@
     </div>
   </div>
 
-  <!-- 🪑 STADIUM SEATING -->
+
+  <!-- SEATING -->
   <div class="p-3 text-center" id="seatSection" style="display:none;">
-    <h5 class="fw-bold text-success text-center mb-3">Choose Your Seats</h5>
+    <h5 class="fw-bold text-success mb-3">Choose Your Seats</h5>
 
-    <div class="stadium" id="stadiumLayout">
-      <div class="field">FIELD</div>
+    <div class="stadium-scale-wrapper">
+      <div class="stadium" id="stadiumLayout">
 
-      <% 
-        const totalRings = [
+        <div class="field">FIELD</div>
+
+        <% const totalRings = [
           { zone: 'VIP', seats: 18, radiusX: 130, radiusY: 90, price: 1200 },
           { zone: 'Gold', seats: 24, radiusX: 170, radiusY: 120, price: 800 },
           { zone: 'Silver', seats: 32, radiusX: 210, radiusY: 150, price: 400 }
-        ];
-      %>
+        ]; %>
 
-      <% totalRings.forEach((ring, idx) => { %>
-        <div class="seat-ring" style="z-index:<%= 5 - idx %>;">
-          <% for (let i = 0; i < ring.seats; i++) { 
-              const angle = (360 / ring.seats) * i;
-              const id = `${ring.zone}${i+1}`;
-              const booked = bookedSeats.includes(id);
-              const x = 260 + ring.radiusX * Math.cos((angle - 90) * Math.PI / 180);
-              const y = 200 + ring.radiusY * Math.sin((angle - 90) * Math.PI / 180);
-          %>
-            <div 
-              class="seat <%= booked ? 'booked':'' %>"
-              data-id="<%= id %>" 
-              data-price="<%= ring.price %>"
-              style="left:<%= x %>px; top:<%= y %>px;"
-            ></div>
-          <% } %>
-        </div>
+        <% totalRings.forEach((ring, idx) => { %>
+          <div class="seat-ring" style="z-index:<%= 5 - idx %>;">
+            <% for(let i=0; i<ring.seats; i++){
+                const angle = (360/ring.seats)*i;
+                const id = `${ring.zone}${i+1}`;
+                const booked = bookedSeats.includes(id);
 
-        <% const labelY = 200 - (ring.radiusY + 20); %>
-        <div class="zone-label" style="top:<%= labelY %>px; left:50%; transform:translateX(-50%); z-index:<%= 6 - idx %>;">
-          <%= ring.zone %> – ₹<%= ring.price %>
-        </div>
-      <% }); %>
+                // ORIGINAL CENTER
+                const cx = 260;
+                const cy = 200;
+
+                const x = cx + ring.radiusX * Math.cos((angle - 90) * Math.PI/180);
+                const y = cy + ring.radiusY * Math.sin((angle - 90) * Math.PI/180);
+            %>
+
+              <!-- ⭐ FIXED RESPONSIVE SEAT POSITION -->
+              <div class="seat <%= booked?'booked':'' %>"
+                   data-id="<%= id %>"
+                   data-price="<%= ring.price %>"
+                   style="left:<%= (x / 520) * 100 %>%; top:<%= (y / 400) * 100 %>%;"></div>
+
+            <% } %>
+          </div>
+
+          <!-- LABEL -->
+          <% const labelY = 200 - (ring.radiusY + 20); %>
+          <div class="zone-label" style="top:<%= (labelY / 400) * 100 %>%; z-index:<%= 6 - idx %>;">
+            <%= ring.zone %> – ₹<%= ring.price %>
+          </div>
+        <% }) %>
+
+      </div>
     </div>
 
     <div class="legend">
       <div class="box" style="background:#c8e6c9;"></div> Available
       <div class="box" style="background:#2e7d32;"></div> Selected
-      <div class="box" style="background:#fff; border:2px solid #e50914;"></div> Booked
+      <div class="box" style="background:#fff;border:2px solid #e50914;"></div> Booked
     </div>
 
-    <div class="total-info" id="totalInfo">0 Seat(s) Selected</div>
-    <div class="text-center mt-3">
-      <button class="btn btn-danger" id="proceedBtn" disabled>Proceed to Payment 💳</button>
-    </div>
+    <div id="totalInfo" class="total-info">0 Seat(s) Selected</div>
+
+    <button class="btn btn-danger mt-3" id="proceedBtn" disabled>
+      Proceed to Payment 💳
+    </button>
+
   </div>
+
 </div>
+
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -186,48 +219,44 @@ seats.forEach(seat=>{
   seat.addEventListener('click',()=>{
     if(seat.classList.contains('booked')) return;
 
-    if (!seat.classList.contains('selected') && selectedSeats.length >= 6) {
+    if(!seat.classList.contains('selected') && selectedSeats.length >= 6){
       return Swal.fire('Limit Reached','You can book a maximum of 6 seats.','warning');
     }
 
     seat.classList.toggle('selected');
-    const id=seat.dataset.id;
-    const price=parseInt(seat.dataset.price);
+    const id = seat.dataset.id;
+    const price = parseInt(seat.dataset.price);
 
     if(seat.classList.contains('selected')) selectedSeats.push({id,price});
-    else selectedSeats=selectedSeats.filter(s=>s.id!==id);
+    else selectedSeats = selectedSeats.filter(s=>s.id!==id);
 
     updateSummary();
   });
 });
 
 function updateSummary(){
-  const totalSeats=selectedSeats.length;
-  const totalAmount=selectedSeats.reduce((sum,s)=>sum+s.price,0);
-  totalInfo.innerText=`${totalSeats} Seat(s) Selected - ₹${totalAmount}`;
-  proceedBtn.disabled=totalSeats===0;
+  const totalSeats = selectedSeats.length;
+  const totalAmount = selectedSeats.reduce((sum,s)=>sum+s.price,0);
+  totalInfo.innerText = `${totalSeats} Seat(s) Selected - ₹${totalAmount}`;
+  proceedBtn.disabled = totalSeats === 0;
 }
 
-// 💳 Razorpay Payment
 proceedBtn.addEventListener('click', async ()=>{
+
   const totalAmount = selectedSeats.reduce((sum,s)=>sum+s.price,0);
   const seatsOnly = selectedSeats.map(s=>s.id);
   const showDate = "<%= new Date(sport.date).toISOString().slice(0,10) %>";
   const showTiming = "<%= sport.time %>";
 
-  if(seatsOnly.length === 0)
+  if(!seatsOnly.length)
     return Swal.fire('No Seats Selected','Please select at least one seat.','warning');
 
   const res = await fetch('/bookings/create-order',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
-      itemId: sportId,
-      seats: seatsOnly,
-      totalAmount,
-      type:'sport',
-      showDate,
-      showTiming
+      itemId:sportId, seats:seatsOnly, totalAmount,
+      type:'sport', showDate, showTiming
     })
   });
 
@@ -235,39 +264,34 @@ proceedBtn.addEventListener('click', async ()=>{
   if(!data.success) return Swal.fire('Error','Failed to initiate payment.','error');
 
   const options = {
-    key: data.key,
-    amount: data.amount * 100,
-    currency: "INR",
-    name: "BingEzy",
-    description: "Sports Ticket Booking",
-    order_id: data.orderId,
-    handler: async function (response) {
-      const verify = await fetch('/bookings/verify-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          razorpay_order_id: response.razorpay_order_id,
-          razorpay_payment_id: response.razorpay_payment_id,
-          razorpay_signature: response.razorpay_signature,
-          itemId: sportId,
-          seats: seatsOnly,
-          totalAmount,
-          type: 'sport',
-          showDate,
-          showTiming
+    key:data.key,
+    amount:data.amount*100,
+    currency:"INR",
+    name:"BingEzy",
+    description:"Sports Ticket Booking",
+    order_id:data.orderId,
+    handler: async function(response){
+      const verify = await fetch('/bookings/verify-payment',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          razorpay_order_id:response.razorpay_order_id,
+          razorpay_payment_id:response.razorpay_payment_id,
+          razorpay_signature:response.razorpay_signature,
+          itemId:sportId, seats:seatsOnly, totalAmount,
+          type:'sport', showDate, showTiming
         })
       });
-      const verifyRes = await verify.json();
-      if (verifyRes.success) {
-        Swal.fire('Success','Booking Confirmed!','success').then(()=>{
-          window.location.href = verifyRes.redirectUrl;
-        });
-      } else {
-        Swal.fire('Payment Failed', "You're not logged in");
-      }
+
+      const vr = await verify.json();
+      if(vr.success){
+        Swal.fire('Success','Booking Confirmed!','success')
+        .then(()=> window.location.href = vr.redirectUrl );
+      } else Swal.fire('Payment Failed',"You're not logged in");
     },
-    theme: { color: "#2e7d32" }
+    theme:{color:"#2e7d32"}
   };
+
   new Razorpay(options).open();
 });
 </script>

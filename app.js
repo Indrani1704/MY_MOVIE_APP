@@ -48,18 +48,33 @@ io.onlineUsers = new Map();
 // =============================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
+app.set("trust proxy", 1);
 
-// Session middleware
+app.use(
+  cors({
+    origin: "http://localhost:5000",
+    credentials: true
+  })
+);
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "bookmyshowsecret",
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({ mongoUrl: process.env.MONGO_URI }),
-    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 },
+    cookie: {
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      path: "/"
+    }
   })
 );
+
+
+
 
 // Make session user available globally
 app.use((req, res, next) => {

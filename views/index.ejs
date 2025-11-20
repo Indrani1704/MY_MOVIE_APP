@@ -10,65 +10,80 @@
     font-family: 'Inter', 'Poppins', sans-serif;
   }
 
-  /* 🌟 Full-width Carousel */
+  /* ============================
+     FIXED — NORMAL NON-OVERLAP CAROUSEL
+  ============================== */
   #eventCarousel {
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    margin-bottom: 70px;
+    width: 100%;
+    margin: 0 auto;
+    margin-bottom: 50px;
+    position: relative;
+    z-index: 1;
   }
 
   #eventCarousel .carousel-inner img {
-    height: 520px;
+    height: 420px;
     object-fit: cover;
   }
 
-  #eventCarousel .carousel-caption {
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 16px;
-    color: #000;
-    padding: 28px 40px;
-    bottom: 60px;
-    max-width: 560px;
-    margin: auto;
+  /* Gradient overlay */
+  .carousel-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0.2));
   }
 
-  #eventCarousel h3 {
-    font-weight: 700;
-    color: #000;
+  /* Caption Glass Card */
+  .carousel-caption {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 25px 22px;
+    bottom: 40px !important;
+    max-width: 520px;
+    width: 88%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
   }
 
-  #eventCarousel p {
-    color: #555;
-    font-size: 0.95rem;
+  .caption-title {
+    font-weight: 800;
+    font-size: 1.9rem;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
   }
 
-  #eventCarousel .btn-danger {
-    background: linear-gradient(90deg, #e50914, #ff4040);
-    border: none;
-    font-weight: 600;
-    border-radius: 40px;
-    padding: 10px 36px;
+  .caption-info {
     font-size: 1rem;
-    transition: all 0.3s ease;
+    color: #f1f1f1;
   }
 
-  #eventCarousel .btn-danger:hover {
-    background: linear-gradient(90deg, #b0060e, #e50914);
+  .carousel-btn {
+    background: linear-gradient(90deg, #e50914, #ff4040);
+    color: white !important;
+    text-decoration: none !important;
+    border: none;
+    border-radius: 40px;
+    padding: 10px 35px;
+    font-weight: 600;
+  }
+
+  .carousel-btn:hover {
     transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(229, 9, 20, 0.4);
   }
 
-  /* 🔖 Section Title */
+  /* ============================
+     CARD + SECTION DESIGN
+  ============================== */
   .section-title {
     color: #e50914;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
     text-align: center;
   }
 
-  /* 🎬 Shared Card Styles */
   .card {
     border: none;
     background-color: #fff;
@@ -96,47 +111,20 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 1rem;
-  }
-
-  .card-title {
-    color: #111;
-    font-weight: 600;
-    margin-bottom: 0.4rem;
-  }
-
-  .event-info {
-    font-size: 0.9rem;
-    color: #666;
-    margin-bottom: 4px;
-  }
-
-  .event-info i {
-    color: #e50914;
-    margin-right: 6px;
   }
 
   .btn-danger {
     background: linear-gradient(90deg, #e50914, #ff4040);
     border: none;
-    font-weight: 600;
-    transition: 0.3s ease;
     border-radius: 30px;
     padding: 10px 0;
-    font-size: 0.95rem;
-  }
-
-  .btn-danger:hover {
-    background: linear-gradient(90deg, #b0060e, #e50914);
-    transform: scale(1.03);
-    box-shadow: 0 3px 12px rgba(229, 9, 20, 0.3);
   }
 
   section {
     padding: 60px 0;
   }
 
-  /* 🚀 CTA */
+  /* CTA */
   .cta-section {
     background: linear-gradient(90deg, #ff4b2b, #e50914);
     color: white;
@@ -146,7 +134,6 @@
 
   .cta-section h2 {
     font-weight: 700;
-    margin-bottom: 20px;
   }
 
   .btn-primary {
@@ -156,145 +143,92 @@
     border: none;
     padding: 12px 36px;
     border-radius: 50px;
-    transition: all 0.3s ease;
   }
 
-  .btn-primary:hover {
-    background-color: #f1f1f1;
-  }
 
-  @media (max-width: 768px) {
-    #eventCarousel .carousel-inner img {
-      height: 340px;
-    }
+/* =======================
+   FINAL MOBILE FIXES
+==========================*/
+@media (max-width: 768px) {
 
-    .card {
-      height: 420px;
-    }
-
-    #eventCarousel .carousel-caption {
-      padding: 18px 20px;
-      font-size: 0.9rem;
-      bottom: 30px;
-    }
-  }
-</style>
-<!-- =============================
-     ULTRA-MODERN UPCOMING CAROUSEL
-     Movies + Events + Plays + Sports
-================================= -->
-
-<style>
-  /* ---- Carousel Upgraded UI ---- */
-
+  /* Carousel container smaller */
   #eventCarousel {
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    margin-bottom: 70px;
+    margin-bottom: 20px !important;
   }
 
+  /* Image height fix */
+  #eventCarousel .carousel-inner img {
+    height: 200px !important;
+    object-fit: cover !important;
+    transform: none !important;
+  }
+
+  /* Remove scaling animation */
   .carousel-item img {
-    height: 520px;
-    object-fit: cover;
-    filter: brightness(75%);
-    transform: scale(1.02);
-    transition: transform 1.2s ease-out;
+    transform: none !important;
   }
 
-  .carousel-item.active img {
-    transform: scale(1);
-  }
-
+  /* Caption smaller + lower */
   .carousel-caption {
-    bottom: 70px;
-    padding: 30px;
-    max-width: 580px;
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(12px);
-    border-radius: 20px;
-    animation: fadeSlideUp 0.8s ease-out;
+    bottom: 8px !important;
+    padding: 10px 12px !important;
+    width: 90% !important;
+    max-width: 90% !important;
+    border-radius: 12px !important;
   }
 
-  @keyframes fadeSlideUp {
-    0% { opacity: 0; transform: translateY(25px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-
+  /* Title smaller */
   .caption-title {
-    font-weight: 800;
-    font-size: 2rem;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    font-size: 1.1rem !important;
+    line-height: 1.3 !important;
   }
 
+  /* Info text smaller */
   .caption-info {
-    font-size: 1rem;
-    color: #f1f1f1;
-    margin-top: 8px;
+    font-size: 0.75rem !important;
   }
 
-  /* Category Badge */
+  /* Button smaller */
+  .carousel-btn {
+    padding: 6px 18px !important;
+    font-size: 0.75rem !important;
+    border-radius: 30px !important;
+  }
+
+  /* Category badge smaller */
   .category-badge {
-    display: inline-block;
-    background: #e50914;
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-    color: #fff;
-    text-transform: uppercase;
+    font-size: 0.65rem !important;
+    padding: 4px 12px !important;
   }
 
-  /* Book Now Button */
-.carousel-btn {
-  background: linear-gradient(90deg, #e50914, #ff4040);
-  color: #fff !important;
-  border: none;
-  text-decoration: none !important;   /* Removes the underline / dash */
-  display: inline-block !important;   /* Ensures clean button look */
-  border-radius: 40px;
-  padding: 10px 35px;
-  font-weight: 600;
+  /* Cards responsive */
+  .card {
+    height: auto !important;
+  }
+
+  .card-img-top {
+    height: 150px !important;
+  }
+
+  /* Section spacing tighter */
+  section {
+    padding: 25px 0 !important;
+  }
+
+  .section-title {
+    font-size: 1.2rem !important;
+  }
+
 }
-
-
-.carousel-btn:hover,
-.carousel-btn:focus,
-.carousel-btn:active {
-  text-decoration: none !important;
-  outline: none !important;
-}
-
-  /* Gradient Overlay */
-  .carousel-item::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0,0,0,0.65),
-    rgba(0,0,0,0.2)
-  );
-
-  pointer-events: none !important;   /* FIX HERE */
-}
-
-.carousel-caption,
-.carousel-caption * {
-  pointer-events: auto !important;   /* allow button click */
-  z-index: 9999 !important;          /* bring above overlay */
-}
-
 </style>
 
-<!-- =============================
-     BACKEND MERGE + SORT LOGIC
-=============================== -->
+
+<!-- ================================
+     MERGE + SORT LOGIC (NOT CHANGED)
+================================ -->
 <%
   const combined = [];
 
-  // 🎬 Movies
   if (typeof movies !== "undefined") {
     movies.forEach(m => {
       combined.push({
@@ -309,7 +243,6 @@
     });
   }
 
-  // 🎉 Events
   if (typeof events !== "undefined") {
     events.forEach(e => {
       combined.push({
@@ -324,7 +257,6 @@
     });
   }
 
-  // 🎭 Plays
   if (typeof plays !== "undefined") {
     plays.forEach(p => {
       const d = p.shows?.length ? p.shows[0].date : p.date || Date.now();
@@ -340,7 +272,6 @@
     });
   }
 
-  // 🏆 Sports
   if (typeof sports !== "undefined") {
     sports.forEach(s => {
       combined.push({
@@ -356,44 +287,37 @@
   }
 
   const topUpcoming = combined
-    .filter(i => i.url)  
+    .filter(i => i.url)
     .sort((a, b) => a.date - b.date)
     .slice(0, 5);
 %>
 
-
-<!-- =============================
-        NEW ANIMATED CAROUSEL
-=============================== -->
+<!-- ============================
+       FIXED — NON-OVERLAP CAROUSEL
+============================= -->
 <div id="eventCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500">
   <div class="carousel-inner">
 
     <% topUpcoming.forEach((item, index) => { %>
       <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
 
-        <!-- BACKGROUND IMAGE -->
         <img src="<%= item.poster || '/img/default-event.jpg' %>" class="d-block w-100" alt="<%= item.title %>">
 
-        <!-- OVERLAY CONTENT -->
         <div class="carousel-caption">
 
-          <!-- CATEGORY BADGE -->
-          <div class="category-badge"><%= item.type %></div>
+          <div class="category-badge bg-danger text-white px-3 py-1 rounded-pill mb-2">
+            <%= item.type %>
+          </div>
 
-          <!-- TITLE -->
           <h3 class="caption-title"><%= item.title %></h3>
 
-          <!-- INFO TEXT -->
           <p class="caption-info">
             <i class="bi bi-geo-alt text-danger"></i>
-            <%= item.venue %>
-            <%= item.location ? ", " + item.location : "" %>
-            <br>
+            <%= item.venue %> <%= item.location ? ", " + item.location : "" %> <br>
             📅 <%= new Date(item.date).toDateString() %>
           </p>
 
-        <a href="<%= item.url %>" class="carousel-btn">Book Now 🎟️</a>
-
+          <a href="<%= item.url %>" class="carousel-btn">Book Now 🎟️</a>
 
         </div>
       </div>
@@ -401,7 +325,6 @@
 
   </div>
 
-  <!-- CONTROLS -->
   <button class="carousel-control-prev" type="button" data-bs-target="#eventCarousel" data-bs-slide="prev">
     <span class="carousel-control-prev-icon bg-dark rounded-circle p-3"></span>
   </button>
@@ -409,23 +332,22 @@
   <button class="carousel-control-next" type="button" data-bs-target="#eventCarousel" data-bs-slide="next">
     <span class="carousel-control-next-icon bg-dark rounded-circle p-3"></span>
   </button>
-
 </div>
 
-
-<!-- 🍿 Movies -->
+<!-- ============================
+            MOVIES
+============================= -->
 <section class="container">
   <h2 class="section-title">Now Showing 🍿</h2>
   <div class="row">
     <% movies.forEach(movie => { %>
       <div class="col-lg-3 col-md-4 col-sm-6 mb-4 d-flex">
         <div class="card flex-fill">
-         <img 
-  src="<%= movie.poster && movie.poster.startsWith('http') ? movie.poster : '/img/default-movie.jpg' %>" 
-  class="card-img-top" 
-  alt="<%= movie.name %>"
->
-
+          <img 
+            src="<%= movie.poster && movie.poster.startsWith('http') ? movie.poster : '/img/default-movie.jpg' %>" 
+            class="card-img-top" 
+            alt="<%= movie.name %>"
+          >
           <div class="card-body">
             <div>
               <h5 class="card-title"><%= movie.name %></h5>
@@ -439,7 +361,9 @@
   </div>
 </section>
 
-<!-- 🎭 Plays -->
+<!-- ============================
+            PLAYS
+============================= -->
 <section class="container">
   <h2 class="section-title">Plays & Theatre 🎭</h2>
   <div class="row">
@@ -451,7 +375,6 @@
             <div>
               <h5 class="card-title"><%= play.title %></h5>
               <p class="event-info"><i class="bi bi-geo-alt"></i> <%= play.venue %>, <%= play.location %></p>
-            
             </div>
             <a href="/bookings/plays/<%= play._id %>" class="btn btn-danger mt-2 w-100">Book 🎟️</a>
           </div>
@@ -461,7 +384,9 @@
   </div>
 </section>
 
-<!-- 🎉 Events -->
+<!-- ============================
+            EVENTS
+============================= -->
 <section class="container">
   <h2 class="section-title">Events & Festivals 🎉</h2>
   <div class="row">
@@ -482,7 +407,9 @@
   </div>
 </section>
 
-<!-- 🏆 Sports -->
+<!-- ============================
+            SPORTS
+============================= -->
 <section class="container mb-5">
   <h2 class="section-title">Sports & Matches 🏆</h2>
   <div class="row">
@@ -504,46 +431,42 @@
   </div>
 </section>
 
-<!-- 🚀 CTA -->
+<!-- ============================
+            CTA
+============================= -->
 <div class="cta-section">
   <h2>Start Your Entertainment Journey 🚀</h2>
   <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#authModal" id="openRegisterFromCTA">Create Account</button>
 </div>
-<!-- 📘 FAQ / Terms / Privacy Section -->
+
+<!-- ============================
+      FAQ / TERMS / PRIVACY
+============================= -->
 <section class="container py-5 mt-5">
   <h2 class="section-title">Help & Information</h2>
 
   <div class="row g-4">
 
-    <!-- FAQ -->
     <div class="col-md-4">
       <div class="p-4 border rounded-4 shadow-sm h-100">
         <h5 class="fw-bold text-danger mb-3"><i class="bi bi-question-circle"></i> FAQ</h5>
-        <p class="text-muted">
-          Get answers to the most commonly asked questions about tickets, bookings, cancellations, refunds, and more.
-        </p>
+        <p class="text-muted">Get answers about tickets, bookings, cancellations, refunds & more.</p>
         <a href="/info/faq" class="btn btn-danger w-100 mt-2">View FAQ</a>
       </div>
     </div>
 
-    <!-- Terms & Conditions -->
     <div class="col-md-4">
       <div class="p-4 border rounded-4 shadow-sm h-100">
         <h5 class="fw-bold text-danger mb-3"><i class="bi bi-file-text"></i> Terms & Conditions</h5>
-        <p class="text-muted">
-          Understand the terms for using BingEzy, ticket bookings, platform rules, and important legal guidelines.
-        </p>
+        <p class="text-muted">Read platform usage rules, ticketing policies & legal guidelines.</p>
         <a href="/info/terms" class="btn btn-danger w-100 mt-2">Read Terms</a>
       </div>
     </div>
 
-    <!-- Privacy Policy -->
     <div class="col-md-4">
       <div class="p-4 border rounded-4 shadow-sm h-100">
         <h5 class="fw-bold text-danger mb-3"><i class="bi bi-shield-check"></i> Privacy Policy</h5>
-        <p class="text-muted">
-          Learn how we collect, store, and protect your data with complete transparency and user rights.
-        </p>
+        <p class="text-muted">See how we store, protect & use your personal data.</p>
         <a href="/info/privacy" class="btn btn-danger w-100 mt-2">View Privacy Policy</a>
       </div>
     </div>
@@ -553,7 +476,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  // When clicking "Create Account", open the Register form inside the existing Auth modal
   document.addEventListener('DOMContentLoaded', () => {
     const ctaButton = document.getElementById('openRegisterFromCTA');
     if (ctaButton) {
