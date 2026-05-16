@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const Event = require("../models/Event");
+const Play = require("../models/Play");
 const Auditorium = require("../models/Auditorium");
 const cloudinary  = require("../config/cloudinary");
 
@@ -16,14 +16,163 @@ exports.listPlays = async (req, res) => {
     if (search) filter.$text = { $search: search };
     if (date) filter.date = { $gte: new Date(date) };
 
-    const plays = await Event.find(filter).sort({ date: 1 });
+    const plays = await Play.find(filter).sort({ date: 1 });
     res.render("plays/list", { plays, category: "Play", search, date });
   } catch (err) {
     console.error("listPlays error:", err);
     res.render("error", { error: err.message });
   }
 };
+// 🎭 USER PLAYS PAGE
+exports.userPlays = async (req, res) => {
+  try {
 
+    const {
+      search,
+      city,
+      language,
+      venue,
+      date,
+    } = req.query;
+
+    const auditoria = await Auditorium.find({})
+      .populate({
+        path: "plays.play",
+        model: "Play",
+      })
+      .lean();
+
+    let plays = [];
+
+    auditoria.forEach((aud) => {
+
+      if (!aud.plays) return;
+
+      aud.plays.forEach((item) => {
+
+        if (!item.play) return;
+
+        const play = item.play;
+
+        // 🔍 SEARCH FILTER
+        if (
+          search &&
+          !play.title.toLowerCase().includes(search.toLowerCase()) &&
+          !aud.name.toLowerCase().includes(search.toLowerCase())
+        ) {
+          return;
+        }
+
+        // 🏙 CITY FILTER
+        if (
+          city &&
+          aud.location.toLowerCase() !== city.toLowerCase()
+        ) {
+          return;
+        }
+
+        // 🗣 LANGUAGE FILTER
+        if (
+          language &&
+          play.language.toLowerCase() !== language.toLowerCase()
+        ) {
+          return;
+        }
+
+        // 🎭 VENUE FILTER
+        if (
+          venue &&
+          aud.name.toLowerCase() !== venue.toLowerCase()
+        ) {
+          return;
+        }
+
+        // 📅 DATE FILTER
+        if (date) {
+
+          const today = new Date();
+
+          const playDate = new Date(play.date);
+
+          if (date === "today") {
+
+            if (
+              playDate.toDateString() !== today.toDateString()
+            ) {
+              return;
+            }
+
+          } else if (date === "tomorrow") {
+
+            const tomorrow = new Date();
+            tomorrow.setDate(today.getDate() + 1);
+
+            if (
+              playDate.toDateString() !== tomorrow.toDateString()
+            ) {
+              return;
+            }
+
+          } else if (date === "weekend") {
+
+            const day = playDate.getDay();
+
+            if (day !== 0 && day !== 6) {
+              return;
+            }
+          }
+        }
+
+        plays.push({
+          _id: play._id,
+          title: play.title,
+          poster: play.poster,
+          description: play.description,
+          category: play.category,
+          language: play.language,
+
+          venue: aud.name,
+          location: aud.location,
+
+          date: play.date,
+
+          shows: item.shows || [],
+        });
+      });
+    });
+
+    // Remove duplicates
+    plays = plays.filter(
+      (play, index, self) =>
+        index === self.findIndex(
+          (p) => p._id.toString() === play._id.toString()
+        )
+    );
+
+    // AJAX response
+    if (
+      req.headers.accept &&
+      req.headers.accept.includes("application/json")
+    ) {
+      return res.json({ plays });
+    }
+
+    res.render("user/plays/list", {
+      plays,
+      city: city || "Kolkata",
+      auditoria,
+    });
+
+  } catch (err) {
+
+    console.error("userPlays error:", err);
+
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
 // ➕ Show Add Play form
 exports.showAddPlay = (req, res) => {
   res.render("plays/add", { category: "Play" });
@@ -42,7 +191,7 @@ exports.addPlay = async (req, res) => {
       { category: "VIP", price: 800, totalSeats: 50, availableSeats: 50 },
     ];
 
-    await Event.create({
+    await Play.create({
       title,
       category: "Play",
       location,
@@ -64,7 +213,7 @@ exports.addPlay = async (req, res) => {
 // ✏️ Edit Play
 exports.showEditPlay = async (req, res) => {
   try {
-    const play = await Event.findById(req.params.id);
+    const play = await Play.findById(req.params.id);
     if (!play) return res.render("error", { error: "Play not found" });
     res.render("plays/edit", { play, category: "Play" });
   } catch (err) {
@@ -75,7 +224,7 @@ exports.showEditPlay = async (req, res) => {
 
 exports.updatePlay = async (req, res) => {
   try {
-    const play = await Event.findById(req.params.id);
+    const play = await Play.findById(req.params.id);
     if (!play) return res.render("error", { error: "Play not found" });
 
     const updates = { ...req.body };
@@ -93,7 +242,7 @@ exports.updatePlay = async (req, res) => {
       updates.poster = req.file.path;
     }
 
-    await Event.findByIdAndUpdate(req.params.id, updates);
+    await Play.findByIdAndUpdate(req.params.id, updates);
     res.redirect("/plays");
   } catch (err) {
     console.error("updatePlay error:", err);
@@ -106,7 +255,7 @@ exports.updatePlay = async (req, res) => {
 // ❌ Delete Play (CLOUDINARY DELETE)
 exports.deletePlay = async (req, res) => {
   try {
-    const play = await Event.findById(req.params.id);
+    const play = await Play.findById(req.params.id);
     if (!play) return res.render("error", { error: "Play not found" });
 
     // Delete poster from cloudinary
@@ -115,7 +264,7 @@ exports.deletePlay = async (req, res) => {
       await cloudinary.uploader.destroy(`bingEzy/plays/${publicId}`);
     }
 
-    await Event.findByIdAndDelete(req.params.id);
+    await Play.findByIdAndDelete(req.params.id);
     res.redirect("/plays");
   } catch (err) {
     console.error("deletePlay error:", err);
@@ -130,7 +279,7 @@ exports.deletePlay = async (req, res) => {
 // 🎭 Show Assign Play Page (GET)
 exports.showAssignPlay = async (req, res) => {
   try {
-    const plays = await Event.find({ category: "Play" }).sort({ createdAt: -1 });
+    const plays = await Play.find({ category: "Play" }).sort({ createdAt: -1 });
     const auditoriums = await Auditorium.find().sort({ name: 1 });
 
     res.render("plays/assign", { plays, auditoriums });
@@ -183,7 +332,7 @@ exports.assignPlay = async (req, res) => {
         }
       });
     }
-
+auditorium.markModified("plays");
     await auditorium.save();
     res.redirect("/admin/venues/auditoriums");
   } catch (err) {
@@ -200,7 +349,7 @@ exports.showEditAssignedPlay = async (req, res) => {
     const auditorium = await Auditorium.findById(auditoriumId)
       .populate({
         path: "plays.play",
-        model: "Event",
+        model: "Play",
         select: "title category",
       })
       .lean();

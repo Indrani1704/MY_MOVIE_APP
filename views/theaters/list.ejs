@@ -210,7 +210,13 @@
                         <span class="text-muted">No timings</span>
                       <% } %>
                     </p>
-                    <a href="/theaters/<%= t._id %>/edit/<%= m.movie._id %>" class="btn btn-sm btn-outline-light mt-2">✏️ Update Assignment</a>
+
+                    <% if (m.movie && m.movie._id) { %>
+                      <a href="/theaters/<%= t._id %>/edit/<%= m.movie._id %>" 
+                         class="btn btn-sm btn-outline-light mt-2">
+                        ✏️ Update Assignment
+                      </a>
+                    <% } %>
                   </div>
                 <% }) %>
               </div>
@@ -218,7 +224,12 @@
 
             <div class="stat">
               <span>Last Updated:</span> 
-              <small><%= t.updatedAt ? new Date(t.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A' %></small>
+              <small>
+                <%= t.updatedAt 
+                  ? new Date(t.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) 
+                  : 'N/A' 
+                %>
+              </small>
             </div>
           </div>
         <% }) %>

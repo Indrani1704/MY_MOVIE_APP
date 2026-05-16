@@ -220,6 +220,7 @@ const playController = require("../controllers/playController");
 
 // ROUTES (unchanged)
 router.get("/", playController.listPlays);
+router.get("/user/plays", playController.userPlays);
 router.get("/add", playController.showAddPlay);
 router.post("/add", upload.single("poster"), playController.addPlay);
 router.get("/edit/:id", playController.showEditPlay);

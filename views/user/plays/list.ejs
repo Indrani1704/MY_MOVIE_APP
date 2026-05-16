@@ -212,7 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const updatePlays = async (params) => {
     const query = new URLSearchParams(params).toString();
-    const res = await fetch(`/user/plays?${query}`, { headers: { Accept: "application/json" } });
+    const res = await fetch(`/plays/user/plays?${query}`,  { headers: { Accept: "application/json" } });
     const data = await res.json();
 
     playsGrid.innerHTML = "";
